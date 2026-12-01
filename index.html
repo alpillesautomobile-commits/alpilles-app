@@ -1063,6 +1063,8 @@ function getObjForMonth(agent, mois) {
   const params = loadParams();
   const monthly = params._monthly_obj;
   if (monthly && monthly[mois] && monthly[mois][agent]) return monthly[mois][agent];
+  const _dec26={'2026-12':{'Tom':{obj_ventes:8,obj_mandats:12,prime_obj_ventes:250,prime_obj_mandats:150,bonus_dep:100},'Jules':{obj_ventes:6,obj_mandats:10,prime_obj_ventes:250,prime_obj_mandats:150,bonus_dep:100},'Nael':{obj_ventes:7,obj_mandats:12,prime_obj_ventes:250,prime_obj_mandats:150,bonus_dep:100},'Aurélien':{obj_ventes:7,obj_mandats:12,prime_obj_ventes:250,prime_obj_mandats:150,bonus_dep:100}}};
+  if(_dec26[mois]&&_dec26[mois][agent])return _dec26[mois][agent];
   return params[agent] || {obj_ventes:10, obj_mandats:8, prime_obj_ventes:250, prime_obj_mandats:150, bonus_dep:100};
 }
 
