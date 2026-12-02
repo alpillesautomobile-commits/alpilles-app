@@ -1684,8 +1684,8 @@ function editerVente(id) {
   ['row-opteven-date','row-opteven-num'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=(v.prime_opteven||0)>0?'':'none';});
   document.getElementById('type_vente').value = v.type || 'classique';
   const bloc = document.getElementById('bloc-mandant');
-  if (bloc) bloc.style.display = v.type === 'croise' ? '' : 'none';
-  if (v.type === 'croise') set('agent_mandant', v.mandant || '');
+  if (bloc) bloc.style.display = ['croise','stock_croise'].includes(v.type) ? '' : 'none';
+  if (['croise','stock_croise'].includes(v.type)) set('agent_mandant', v.mandant || '');
   // Restaurer les frais depuis frais_detail (sauvegardé depuis la v2)
   // Fallback pour anciennes ventes : mettre le total dans "autres frais"
   FRAIS.forEach(f => {
