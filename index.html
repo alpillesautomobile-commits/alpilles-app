@@ -1519,7 +1519,7 @@ function calcFiche() {
     document.getElementById('comm-lbl').textContent = 'Commission ' + agent + ' (stock croisé 10%)';
     document.getElementById('row-croise').style.display = '';
     document.getElementById('comm-info').textContent = 'Stock croisé — ' + agent + ' vend · ' + mandant + ' a apporté le stock';
-    document.getElementById('croise-det').innerHTML = agent + ' (vendeur) '+arrow+' <strong>' + fmt(cv) + '<\/strong><br>' + mandant + ' (apporteur) '+arrow+' <strong>' + fmt(cm_sc) + '<\/strong>';
+    document.getElementById('croise-det').innerHTML = agent + ' (vendeur) → <strong>' + fmt(cv) + '<\/strong><br>' + mandant + ' (apporteur) → <strong>' + fmt(cm_sc) + '<\/strong>';
   }
 
   if (type === 'direct') {
