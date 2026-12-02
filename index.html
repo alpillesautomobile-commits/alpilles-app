@@ -262,7 +262,7 @@ tbody td:not(:first-child){text-align:right}
         <div class="fl"><label>Type de vente</label>
           <select id="type_vente" onchange="calcFiche()">
             <option value="classique">Vente classique (30% ou 40%)</option>
-            <option value="stock">Stock société (20%)</option>
+            <option value="stock">Stock société (20%)</option><option value="stock_10">Stock société (10%)</option>
             <option value="croise">Mandat croisé (20%/20%)</option><option value="stock_croise">Stock croisé (10%)</option><option value="direct">Vente direction (0%)</option></select></div>
         <div class="fl" id="bloc-mandant" style="display:none"><label>Croisé avec *</label>
           <select id="agent_mandant"><option value="">— Sélectionner —</option>
@@ -1520,7 +1520,14 @@ function calcFiche() {
     document.getElementById('row-croise').style.display = '';
     document.getElementById('comm-info').textContent = 'Stock croisé — ' + agent + ' vend · ' + mandant + ' a apporté le stock';
     document.getElementById('croise-det').innerHTML = agent + ' (vendeur) → <strong>' + fmt(cv) + '<\/strong><br>' + mandant + ' (apporteur) → <strong>' + fmt(cm_sc) + '<\/strong>';
+    if (type === 'stock_10') {
+    cv = Math.round(mnHt * 0.10 * 100) / 100;
+    document.getElementById('comm-lbl').textContent = 'Commission ' + agent + ' (stock société 10%)';
+    document.getElementById('row-croise').style.display = 'none';
+    document.getElementById('comm-info').textContent = 'Stock société — ' + agent + ' peréoit 10%';
   }
+
+}
 
   if (type === 'direct') {
     cv = 0;
@@ -1602,7 +1609,7 @@ function enregistrer() {
   if (type === 'direct')        { cv = 0; cm = 0; }
   else if (type === 'classique') { const t = getUnlock40(agent, moisVente) ? 0.40 : calcTauxComm(mnHt, agent, moisVente); cv = mnHt * t; }
   else if (type === 'stock')        { cv = mnHt * 0.20; }
-  else if (type === 'stock_croise') { cv = mnHt * 0.10; cm = mnHt * 0.10; }
+  else if (type === 'stock_croise') { cv = mnHt * 0.10; cm = mnHt * 0.10; } else if (type === 'stock_10') { cv = mnHt * 0.10; cm = 0; }
   else { cv = mnHt * 0.20; cm = mnHt * 0.20; }
   const pe  = getNum('prime_excep');
   const pot = getNum('prime_opteven');
