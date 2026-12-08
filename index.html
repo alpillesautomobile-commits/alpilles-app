@@ -2640,7 +2640,7 @@ function afficherAgent(vm, agent, params) {
       + '</tbody></table>';
 
   window._payData=window._payData||{};
-  window._payData[agent]={agent,moisSel,comm:comm||0,commM:commM||0,avisGain:avisGain||0,avisAtt:avisAtt||0,primePal:primePal||0,excep:excep||0,primeOv:primeOv||0,primeOm:primeOm||0,bonus:bonus||0,trimData:{prime:trimData.prime||0,manquant:trimData.manquant||0,prochainPalier:trimData.prochainPalier||0},primeBest:primeBest||0,primeRapid:primeRapid||0,opteven:opteven||0,nbOpt:nbOpt||0,nbOptVendu:nbOptVendu||0,total:total||0,nb:nb||0,nbM:nbM||0,ventes:ventesLivr.map(v=>({voiture:v.vehicule||'',hasOpt:(v.prime_opteven||0)>0,type:v.type||'classique',margeHT:v.marge_nette_ht||0,comm:(typeof at40!=='undefined'&&at40&&!v.via_prospectrice&&v.type==='classique'&&v.mois===moisSel?(v.comm_vendeur||0):(v.comm_vendeur||0))+(v.prime_rapidite||0),dateLivr:v.date_livraison||''}))};
+  window._payData[agent]={agent,moisSel,comm:comm||0,commM:commM||0,avisGain:avisGain||0,avisAtt:avisAtt||0,primePal:primePal||0,excep:excep||0,primeOv:primeOv||0,primeOm:primeOm||0,bonus:bonus||0,trimData:{prime:trimData.prime||0,manquant:trimData.manquant||0,prochainPalier:trimData.prochainPalier||0},primeBest:primeBest||0,primeRapid:primeRapid||0,opteven:opteven||0,nbOpt:nbOpt||0,nbOptVendu:nbOptVendu||0,total:total||0,nb:nb||0,nbM:nbM||0,ventes:ventesLivr.map(v=>({voiture:v.vehicule||'',hasOpt:(v.prime_opteven||0)>0,type:v.type||'classique',margeHT:v.marge_nette_ht||0,comm:(v.comm_vendeur||0),taux:v.taux_commission||0,dateLivr:v.date_livraison||''}))};
   zone.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-bottom:1rem">'
     + '<div>'
     + '<div class="stl" style="margin-bottom:.65rem">Progression</div>'
@@ -2914,7 +2914,7 @@ function imprimerFiche(agent) {
       +'<td style="padding:.4rem .55rem;font-size:.73rem;color:#7ab;text-transform:uppercase;letter-spacing:.04em">'+v.type+'</td>'
       +'<td style="padding:.4rem .55rem;font-size:.84rem">'+v.voiture+(v.hasOpt?' <span style="color:#2a9;font-weight:700;font-size:.7rem">OPTEVEN</span>':'')+'</td>'
       +'<td style="padding:.4rem .55rem;font-family:IBM Plex Mono,monospace;font-size:.82rem;color:#aaa">'+fm(v.margeHT)+'</td>'
-      +'<td style="padding:.4rem .55rem;font-family:IBM Plex Mono,monospace;font-size:.83rem;color:#d4af37">'+fm(v.comm)+'</td>'
+      +'<td style="padding:.4rem .55rem;font-family:IBM Plex Mono,monospace;font-size:.83rem;color:#d4af37">'+fm(v.comm)+'<span style=\"margin-left:.35em;font-size:.7em;color:#aaa;font-weight:400\">'+(v.taux?Math.round(v.taux*100)+'%':'')+'</span></td>'
       +'<td style="padding:.4rem .55rem;font-size:.8rem;color:#5c9">✅ '+fd(v.dateLivr)+'</td>'
       +'</tr>';
   }).join('');
