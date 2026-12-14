@@ -220,6 +220,8 @@ var CLE_GITHUB = ['ghp_JJL', 'JoWlmIF', 'hUNbGA6Q', '6Y2r6IVE', 'hMCJ1JUMPd'].jo
     <button class="ntab" onclick="nav('bilan')" id="t-bilan">📅 Bilan</button>
     <button class="ntab" onclick="nav('mandats')" id="t-mandats">📋 Mandats <span class="nbg" id="mand-badge" style="display:none"></span></button>
     <button class="ntab" onclick="nav('historique')" id="t-historique">&#x1F50D; Historique</button>
+    <button class="ntab" onclick="nav('controles')" id="t-controles" style="display:none">✅ Contrôles</button>
+    <button class="ntab" onclick="nav('societe')" id="t-societe" style="display:none">🏢 Société</button>
     <button class="ntab" onclick="nav('params')" id="t-params">⚙️ Paramètres</button>
     <button class="ntab" onclick="syncLoad()" style="margin-left:auto;color:var(--a)">🔄 Sync</button>
     <span id="sync-status" style="display:flex;align-items:center;padding:0 .8rem;font-family:'IBM Plex Mono',monospace;font-size:.55rem;color:var(--a);white-space:nowrap"></span>
@@ -483,6 +485,23 @@ var CLE_GITHUB = ['ghp_JJL', 'JoWlmIF', 'hUNbGA6Q', '6Y2r6IVE', 'hMCJ1JUMPd'].jo
   </div>
 
 <!-- HISTORIQUE -->
+<div class="pg" id="pg-controles">
+<div class="card">
+  <div class="ch"><div class="ct">Contrôles et clôture</div><div class="cs">Anomalies du mois · Ventes oubliées · Clôture de la paye · Export</div></div>
+  <div class="cb">
+    <div class="ms"><label>Mois</label><select id="ctrl-mois" onchange="afficherControles()"></select></div>
+    <div id="ctrl-zone"></div>
+  </div>
+</div>
+</div>
+
+<div class="pg" id="pg-societe">
+<div class="card">
+  <div class="ch"><div class="ct">Société</div><div class="cs">Résultat tout payé · Mois par mois · Par agence</div></div>
+  <div class="cb"><div id="soc-zone"></div></div>
+</div>
+</div>
+
 <div class="pg" id="pg-historique">
 <div class="card">
   <div class="ch"><div class="ct">&#x1F50D; Historique</div></div>
@@ -765,8 +784,8 @@ async function syncLoad() {
       try { const btn = document.querySelector('.tab-btn.active'); if(btn) btn.click(); } catch(e){}
     }
   }
-    const ghDeletedV = new Set([...(ghData.deleted_ventes  || []), ...deletedV]);
-    const ghDeletedM = new Set([...(ghData.deleted_mandats || []), ...deletedM]);
+    const ghDeletedV = new Set([...(ghData.deleted_ventes  || []), ...deletedV].map(String));
+    const ghDeletedM = new Set([...(ghData.deleted_mandats || []), ...deletedM].map(String));
 
     // Données GitHub filtrées (suppressions + doublons)
     const serverVentes  = (ghData.ventes  || []).filter(v => !ghDeletedV.has(String(v.id)) && !IDS_DOUBLONS.includes(Number(v.id)));
@@ -837,8 +856,8 @@ async function ghPush() {
     const deletedV = getDeletedIds(SK);
     const deletedM = getDeletedIds(MK);
 
-    const ghDeletedV = new Set([...(ghData.deleted_ventes  || []), ...deletedV]);
-    const ghDeletedM = new Set([...(ghData.deleted_mandats || []), ...deletedM]);
+    const ghDeletedV = new Set([...(ghData.deleted_ventes  || []), ...deletedV].map(String));
+    const ghDeletedM = new Set([...(ghData.deleted_mandats || []), ...deletedM].map(String));
 
     // Local gagne sur GitHub pour les mêmes IDs (le local vient d'être mis à jour)
     const byIdV = {};
@@ -2161,7 +2180,7 @@ function _mergeExtras(remote) {
   remote = remote || {};
   const rts = remote.extras_ts || {}, lts = _lsGet('aa_extras_ts', {});
   const out = { extras_ts: Object.assign({}, rts) };
-  [['paye_reel', 'aa_paye_reel'], ['unlock40', 'aa_unlock40']].forEach(([kind, key]) => {
+  [['paye_reel', 'aa_paye_reel'], ['unlock40', 'aa_unlock40'], ['clotures', 'aa_clotures']].forEach(([kind, key]) => {
     const R = remote[kind] || {}, L = _lsGet(key, {}), res = JSON.parse(JSON.stringify(R));
     Object.keys(L).forEach(mo => Object.keys(L[mo] || {}).forEach(ag => {
       const k = kind + '|' + mo + '|' + ag, lt = lts[k] || 0, rt = rts[k] || 0;
@@ -2190,7 +2209,8 @@ function _canon(o) { // même contenu = même texte, quel que soit l'ordre des c
 function _extrasDiffer(remote) {
   const m = _mergeExtras(remote);
   return _canon(m.paye_reel) !== _canon((remote || {}).paye_reel || {})
-      || _canon(m.unlock40)  !== _canon((remote || {}).unlock40  || {});
+      || _canon(m.unlock40)  !== _canon((remote || {}).unlock40  || {})
+      || _canon(m.clotures)  !== _canon((remote || {}).clotures  || {});
 }
 
 // Paye totale réellement à verser à un vendeur pour un mois (montant saisi dans « Versé agent » sinon calcul).
@@ -2210,9 +2230,9 @@ function afficherRecap() {
   window.getJulesPaye=function(mois){var p=JSON.parse(localStorage.getItem('aa_jules_paye')||'{}');return parseFloat(p[mois])||0;};
   window.saveJulesPaye=function(val,mois){var p=JSON.parse(localStorage.getItem('aa_jules_paye')||'{}');p[mois]=parseFloat(val)||0;localStorage.setItem('aa_jules_paye',JSON.stringify(p));try{afficherDashboard();}catch(e){}};
   window.getUnlock40=function(ag,mo){var p=JSON.parse(localStorage.getItem('aa_unlock40')||'{}');return !!(p[mo]&&p[mo][ag]);};
-  window.setUnlock40=function(ag,mo,val){var p=JSON.parse(localStorage.getItem('aa_unlock40')||'{}');if(!p[mo])p[mo]={};p[mo][ag]=!!val;localStorage.setItem('aa_unlock40',JSON.stringify(p));_touchExtra('unlock40',mo,ag);ghPush();try{afficherDashboard();}catch(e){}return false;};
+  window.setUnlock40=function(ag,mo,val){if(typeof estCloture==='function'&&estCloture(mo)){toast('🔒 '+lblMois(mo)+' est clôturé',true);return;}var p=JSON.parse(localStorage.getItem('aa_unlock40')||'{}');if(!p[mo])p[mo]={};p[mo][ag]=!!val;localStorage.setItem('aa_unlock40',JSON.stringify(p));_touchExtra('unlock40',mo,ag);ghPush();try{afficherDashboard();}catch(e){}return false;};
   window.getPrime=function(ag,mo){var p=JSON.parse(localStorage.getItem('aa_prime_ex')||'{}');return(p[mo]&&p[mo][ag])||0;};
-  window.savePayeReel=function(ag,mo,val){var pr=JSON.parse(localStorage.getItem('aa_paye_reel')||'{}');if(!pr[mo])pr[mo]={};pr[mo][ag]=parseFloat(val)||0;localStorage.setItem('aa_paye_reel',JSON.stringify(pr));_touchExtra('paye_reel',mo,ag);ghPush();var tv=AGENTS.reduce(function(s,a){var ov=(pr[mo]&&pr[mo][a]!==undefined)?parseFloat(pr[mo][a]):null;return s+(ov!==null?ov:calcPayeTotal(a,mo));},0);var mg=window._recapTotalMarge||0;var el=document.getElementById('recap-total-verse');if(el)el.textContent=fmt(tv);var re=document.getElementById('recap-resultat-net');if(re){re.textContent=fmt(mg-tv);re.style.color=(mg-tv)>=0?'var(--gm)':'#e55';}toast('✅ Paye de '+ag+' enregistrée');try{afficherDashboard();}catch(e){}};
+  window.savePayeReel=function(ag,mo,val){if(typeof estCloture==='function'&&estCloture(mo)){toast('🔒 '+lblMois(mo)+' est clôturé : montant versé non modifiable',true);return;}var pr=JSON.parse(localStorage.getItem('aa_paye_reel')||'{}');if(!pr[mo])pr[mo]={};pr[mo][ag]=parseFloat(val)||0;localStorage.setItem('aa_paye_reel',JSON.stringify(pr));_touchExtra('paye_reel',mo,ag);ghPush();var tv=AGENTS.reduce(function(s,a){var ov=(pr[mo]&&pr[mo][a]!==undefined)?parseFloat(pr[mo][a]):null;return s+(ov!==null?ov:calcPayeTotal(a,mo));},0);var mg=window._recapTotalMarge||0;var el=document.getElementById('recap-total-verse');if(el)el.textContent=fmt(tv);var re=document.getElementById('recap-resultat-net');if(re){re.textContent=fmt(mg-tv);re.style.color=(mg-tv)>=0?'var(--gm)':'#e55';}toast('✅ Paye de '+ag+' enregistrée');try{afficherDashboard();}catch(e){}};
   window.setPrime=function(ag,mo,val){var p=JSON.parse(localStorage.getItem('aa_prime_ex')||'{}');if(!p[mo])p[mo]={};p[mo][ag]=parseFloat(val)||0;localStorage.setItem('aa_prime_ex',JSON.stringify(p));try{afficherDashboard();}catch(e){}};
   const mois   = remplirMoisMandats('recap-mois');
   const ventes = loadVentes();
@@ -3070,8 +3090,7 @@ function sauvegarderParams() {
     };
     // Sauvegarder dans le slot mensuel
     p._monthly_obj[selMois][a] = objData;
-    // Garder aussi les défauts globaux à jour (utilisés comme fallback pour les nouveaux mois)
-    p[a] = objData;
+    // (les objectifs d'un mois ne modifient plus les autres mois)
     const pinEl = document.getElementById('pin_'+a);
     if (pinEl) {
       const val = pinEl.value.trim();
@@ -3090,7 +3109,7 @@ function sauvegarderParams() {
   if (pinChanged) savePins(pins);
   ghPush();
   pushEmbeddedParams(p);
-  toast('✅ Objectifs de '+selMois+' enregistrés');
+  toast('✅ Objectifs de '+lblMois(selMois)+' enregistrés pour tout le monde (les autres mois ne changent pas)');
 }
 
 
@@ -3166,7 +3185,7 @@ function imprimerFiche(agent, moisForce) {
     + '.sig{display:flex;gap:30px;margin-top:26px}.sig div{flex:1;border-top:1px solid #999;padding-top:6px;font-size:12px;color:#666}'
     + '@media print{body{padding:0}}</style></head><body><div class="w">'
     + '<div class="hd"><div><div class="mq">ALPILLES AUTOMOBILE</div><div class="st">Bulletin de commission</div></div><div class="qui">' + esc(agent) + '<div>' + ml + '</div></div></div>'
-    + '<div class="big"><div class="t">💰 Tu vas recevoir</div><div class="v">' + fm(P.aVerser) + '</div></div>'
+    + '<div class="big"><div class="t">💰 ' + (P.cloture ? 'Tu as reçu' : 'Tu vas recevoir') + '</div><div class="v">' + fm(P.aVerser) + '</div>' + (P.cloture ? '<div class="t" style="font-size:12px;margin-top:4px">🔒 Paye clôturée le ' + fd(P.cloture.date) + '</div>' : '') + '</div>'
     + '<h2>D\'où vient cet argent ?</h2><table class="paye">' + corps + '</table>'
     + trimInfo + voituresHtml + croisesHtml + optHtml
     + '<div class="sig"><div>Signature ' + esc(agent) + '</div><div>Visa Julien Aranda</div></div>'
@@ -3177,6 +3196,247 @@ function imprimerFiche(agent, moisForce) {
   return P;
 }
 
+
+// ═══════════════════════════════════════════════════════════════
+// ═══ MODULES DÉCEMBRE 2026 : clôture, contrôles, doublons, export, société
+// ═══════════════════════════════════════════════════════════════
+function _esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+function _livree(v) { return !!v.date_livraison && ['Livré', 'Livrée'].includes(v.livraison_statut); }
+function _norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); }
+function _jours(a, b) { if (!a || !b) return null; return Math.round((new Date(b) - new Date(a)) / 86400000); }
+function _moisListe(n) { const out = []; const d = new Date(); d.setDate(1); for (let i = 0; i < n; i++) { out.push(d.toISOString().slice(0, 7)); d.setMonth(d.getMonth() - 1); } return out; }
+
+// ─── 1. CLÔTURE MENSUELLE ─────────────────────────────────────
+function getClotures() { return _lsGet('aa_clotures', {}); }
+function estCloture(mois) { const c = getClotures(); return !!(mois && c[mois] && c[mois]._info); }
+function infoCloture(mois) { const c = getClotures(); return (c[mois] && c[mois]._info) || null; }
+function _verrou(mois, quoi) {
+  if (estCloture(mois)) { toast('🔒 ' + lblMois(mois) + ' est clôturé : ' + quoi + ' impossible. Rouvre le mois dans Contrôles si besoin.', true); return true; }
+  return false;
+}
+// La paye d'un mois clôturé = la photo prise à la clôture (plus rien ne peut la changer).
+const _calculerPayeBrut = calculerPaye;
+calculerPaye = function (agent, mois) {
+  const c = getClotures();
+  if (c[mois] && c[mois]._info && c[mois][agent]) { const P = JSON.parse(JSON.stringify(c[mois][agent])); P.cloture = c[mois]._info; return P; }
+  return _calculerPayeBrut(agent, mois);
+};
+async function cloturerMois(mois) {
+  if (!MANAGERS.includes(CURRENT_USER)) return toast('Réservé aux managers', true);
+  if (estCloture(mois)) return toast(lblMois(mois) + ' est déjà clôturé', true);
+  const anomalies = controlesMois(mois).filter(a => a.niveau === 'rouge');
+  const total = agentsDuMois(mois).reduce((s, a) => s + _calculerPayeBrut(a, mois).aVerser, 0);
+  let msg = 'Clôturer la paye de ' + lblMois(mois) + ' ?\n\nTotal à verser aux vendeurs : ' + fmt(total) + '\n\nAprès la clôture, les bulletins de ce mois sont figés : plus aucune livraison, suppression, modification ou montant versé ne pourra les changer.';
+  if (anomalies.length) msg = '⚠️ Il reste ' + anomalies.length + ' anomalie(s) à vérifier ce mois-ci.\n\n' + msg;
+  if (!confirm(msg)) return;
+  const c = getClotures(); c[mois] = {};
+  agentsDuMois(mois).forEach(a => { c[mois][a] = _calculerPayeBrut(a, mois); _touchExtra('clotures', mois, a); });
+  c[mois]._info = { date: new Date().toISOString().slice(0, 10), par: CURRENT_USER, total: r2(total) };
+  _touchExtra('clotures', mois, '_info');
+  localStorage.setItem('aa_clotures', JSON.stringify(c));
+  await ghPush();
+  toast('🔒 Paye de ' + lblMois(mois) + ' clôturée');
+  afficherControles();
+}
+async function rouvrirMois(mois) {
+  if (CURRENT_USER !== 'Julien') return toast('Seul Julien peut rouvrir un mois', true);
+  if (!confirm('Rouvrir ' + lblMois(mois) + ' ?\n\nLes bulletins seront de nouveau recalculés et pourront changer.')) return;
+  const c = getClotures(); const agents = Object.keys(c[mois] || {});
+  c[mois] = {}; agents.forEach(a => { c[mois][a] = null; _touchExtra('clotures', mois, a); });
+  localStorage.setItem('aa_clotures', JSON.stringify(c));
+  await ghPush();
+  toast('🔓 ' + lblMois(mois) + ' rouvert');
+  afficherControles();
+}
+// Verrous sur les actions qui changeraient un mois clôturé
+(function () {
+  const venteDe = id => loadVentes().find(v => v.id === id) || {};
+  const w = (nom, test) => { const f = window[nom]; if (typeof f !== 'function') return; window[nom] = function () { if (test.apply(this, arguments)) return; return f.apply(this, arguments); }; };
+  w('validerLivraison', id => { const dl = document.getElementById('ld_' + id)?.value; return _verrou(dl ? getMois(dl) : null, 'livraison'); });
+  w('annulerLivraison', id => _verrou(venteDe(id).mois_livraison, 'annulation de livraison'));
+  w('supprimerVente', id => _verrou(venteDe(id).mois_livraison, 'suppression'));
+  w('supprimerVenteRecap', id => _verrou(venteDe(id).mois_livraison, 'suppression'));
+  w('toggleAvisAcq', id => _verrou(venteDe(id).mois_livraison, 'modification des avis'));
+  w('toggleAvisMand', id => _verrou(venteDe(id).mois_livraison, 'modification des avis'));
+  w('saveUnlock40', (ag, mo) => _verrou(mo, 'déblocage 40 %'));
+  // Enregistrement : verrou si on modifie une vente d'un mois clôturé + alerte doublon pour une nouvelle vente
+  w('enregistrer', function () {
+    if (EDITING_ID !== null) { const v = venteDe(EDITING_ID); return _verrou(v.mois_livraison, 'modification de cette vente'); }
+    return !verifierDoublon();
+  });
+})();
+
+// ─── 3. ALERTE DOUBLON À LA SAISIE ────────────────────────────
+function doublonsDe(vehicule, client, dateStr, excluId) {
+  const nv = _norm(vehicule), nc = _norm(client);
+  if (!nv) return [];
+  return loadVentes().filter(v => v.id !== excluId && _norm(v.vehicule) === nv
+    && (!nc || !_norm(v.client) || _norm(v.client) === nc)
+    && Math.abs(_jours(v.date, dateStr) ?? 999) <= 30);
+}
+function verifierDoublon() {
+  const veh = document.getElementById('vehicule')?.value, cli = document.getElementById('client')?.value, d = document.getElementById('date_vente')?.value;
+  const dbl = doublonsDe(veh, cli, d || new Date().toISOString().slice(0, 10));
+  if (!dbl.length) return true;
+  return confirm('⚠️ Cette voiture a peut-être déjà été saisie :\n\n' + dbl.map(v => '• ' + v.vehicule + ' — ' + (v.client || 'sans client') + ' — ' + v.agent + ' — ' + fmtDate(v.date) + ' (' + (v.livraison_statut || '') + ')').join('\n') + '\n\nEnregistrer quand même ?');
+}
+
+// ─── 2. CONTRÔLES AUTOMATIQUES ────────────────────────────────
+function tauxAttendu(v) {
+  const t = { stock: [0.20, 0], stock_10: [0.10, 0], croise: [0.20, 0.20], stock_croise: [0.10, 0.10], direct: [0, 0] }[v.type];
+  if (t) return t;
+  return [tauxClassique(v.marge_nette_ht, v.agent, v.mois, v.via_prospectrice, v.mois_livraison), 0];
+}
+function controlesMois(mois) {
+  const V = loadVentes(), out = [];
+  const add = (niveau, v, texte) => out.push({ niveau, id: v.id, texte, v });
+  const duMois = V.filter(v => v.mois_livraison === mois || (v.mois === mois && !_livree(v)));
+  duMois.forEach(v => {
+    const m = v.marge_nette_ht || 0;
+    if (!v.client) add('orange', v, 'Vente sans nom de client');
+    if (m <= 0) add('rouge', v, 'Marge nulle ou négative : ' + fmt(m));
+    else if (m > 8000) add('orange', v, 'Marge très élevée (' + fmt(m) + ') : vérifier les prix');
+    if (['croise', 'stock_croise'].includes(v.type) && (!v.mandant || v.mandant === v.agent)) add('rouge', v, 'Vente croisée sans deuxième vendeur');
+    if (v.agent && !estActif(v.agent, v.mois) && v.mois >= (DEPARTS[v.agent] || '9999')) add('orange', v, v.agent + ' ne fait plus partie de la société');
+    if ((v.prime_opteven || 0) > 0 && ![100, 150].includes(Number(v.prime_opteven))) add('orange', v, 'OPTEVEN saisi à ' + fmt(v.prime_opteven) + ' (compté comme 1 contrat)');
+    if (m > 0 && !GERANTS.includes(v.agent)) {
+      const [tv, tm] = tauxAttendu(v), tReel = (v.comm_vendeur || 0) / m;
+      if (Math.abs(tReel - tv) > 0.006) add(_livree(v) ? 'rouge' : 'orange', v, 'Commission enregistrée à ' + Math.round(tReel * 100) + ' %, attendu ' + Math.round(tv * 100) + ' %' + (_livree(v) ? ' (le bulletin utilise le bon taux)' : ''));
+      if (tm && Math.abs(((v.comm_mandant || 0) / m) - tm) > 0.006 && !GERANTS.includes(v.mandant)) add('rouge', v, 'Part croisée enregistrée à ' + Math.round((v.comm_mandant || 0) / m * 100) + ' %, attendu ' + Math.round(tm * 100) + ' %');
+    }
+    if (v.type === 'classique' && !v.date_entree_stock) add('orange', v, 'Date d\'entrée en stock manquante : prime rapidité impossible à vérifier');
+    else if (v.date_entree_stock) {
+      const att = calcPrimeRapidite(v.date, v.date_entree_stock, v.marge_nette_ht);
+      if ((v.prime_rapidite || 0) !== att) add('rouge', v, 'Prime rapidité ' + fmt(v.prime_rapidite || 0) + ', attendu ' + fmt(att));
+    }
+    const dbl = doublonsDe(v.vehicule, v.client, v.date, v.id);
+    if (dbl.length) add('rouge', v, 'Doublon possible avec ' + dbl.map(x => x.agent + ' du ' + fmtDate(x.date)).join(', '));
+  });
+  return out;
+}
+function ventesEnAttenteAnciennes(jours) {
+  const auj = new Date().toISOString().slice(0, 10);
+  return loadVentes().filter(v => !_livree(v) && v.date && _jours(v.date, auj) > jours).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+}
+function afficherControles() {
+  const zone = document.getElementById('ctrl-zone'); if (!zone) return;
+  const sel = document.getElementById('ctrl-mois');
+  if (sel && !sel.options.length) { _moisListe(12).forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = lblMois(m); sel.appendChild(o); }); const pm = new Date(); pm.setDate(1); pm.setMonth(pm.getMonth() - 1); sel.value = pm.toISOString().slice(0, 7); }
+  const mois = sel?.value || moisCourant();
+  const ano = controlesMois(mois), info = infoCloture(mois);
+  const coul = { rouge: '#c0392b', orange: '#b45309' };
+  let h = '';
+  // Clôture
+  h += '<div style="border:2px solid ' + (info ? 'var(--v)' : 'var(--a)') + ';background:' + (info ? 'var(--vl)' : '#fff8e8') + ';padding:.85rem 1rem;margin-bottom:1rem">';
+  if (info) {
+    h += '<div style="font-weight:700">🔒 Paye de ' + lblMois(mois) + ' clôturée le ' + fmtDate(info.date) + ' par ' + _esc(info.par) + ' — ' + fmt(info.total) + ' versés</div>'
+      + '<div style="font-size:.72rem;color:var(--gm);margin-top:.25rem">Les bulletins de ce mois sont figés.</div>'
+      + (CURRENT_USER === 'Julien' ? '<button class="btn" style="margin-top:.5rem" onclick="rouvrirMois(\'' + mois + '\')">🔓 Rouvrir le mois</button>' : '');
+  } else {
+    const tot = agentsDuMois(mois).reduce((s, a) => s + calculerPaye(a, mois).aVerser, 0);
+    h += '<div style="font-weight:700">Paye de ' + lblMois(mois) + ' : ' + fmt(tot) + ' à verser — pas encore clôturée</div>'
+      + '<div style="font-size:.72rem;color:var(--gm);margin-top:.25rem">Une fois les vendeurs payés, clôture le mois : les bulletins seront figés et plus rien ne pourra les changer.</div>'
+      + '<button class="btn bs" style="margin-top:.5rem" onclick="cloturerMois(\'' + mois + '\')">🔒 Valider et clôturer la paye de ' + lblMois(mois) + '</button>';
+  }
+  h += '</div>';
+  // Anomalies
+  const nr = ano.filter(a => a.niveau === 'rouge').length, no = ano.length - nr;
+  h += '<div class="stl" style="margin-bottom:.6rem">À vérifier en ' + lblMois(mois) + ' : ' + (ano.length ? nr + ' important(s), ' + no + ' à regarder' : '✅ rien à signaler') + '</div>';
+  h += ano.map(a => '<div style="border-left:4px solid ' + coul[a.niveau] + ';background:var(--w);padding:.5rem .8rem;margin-bottom:.35rem;display:flex;justify-content:space-between;gap:.6rem;align-items:center;flex-wrap:wrap">'
+    + '<div><div style="font-weight:600;font-size:.8rem">' + _esc(a.v.vehicule) + ' <span style="font-weight:400;color:var(--gm);font-size:.7rem">' + _esc(a.v.agent) + ' · ' + _esc(a.v.client || '—') + ' · signée le ' + fmtDate(a.v.date) + '</span></div>'
+    + '<div style="font-size:.74rem;color:' + coul[a.niveau] + '">' + _esc(a.texte) + '</div></div>'
+    + '<button class="btn" style="font-size:.52rem" onclick="editerVente(' + a.id + ')">✏️ Ouvrir la fiche</button></div>').join('');
+  // Ventes en attente anciennes
+  const vieilles = ventesEnAttenteAnciennes(30);
+  h += '<div class="stl" style="margin:1.2rem 0 .6rem">⏳ Ventes en attente de livraison depuis plus de 30 jours (' + vieilles.length + ')</div>';
+  h += vieilles.length ? vieilles.map(v => '<div style="border-left:4px solid #b45309;background:var(--w);padding:.5rem .8rem;margin-bottom:.35rem;display:flex;justify-content:space-between;gap:.6rem;align-items:center;flex-wrap:wrap">'
+    + '<div><div style="font-weight:600;font-size:.8rem">' + _esc(v.vehicule) + ' <span style="font-weight:400;color:var(--gm);font-size:.7rem">' + _esc(v.agent) + ' · ' + _esc(v.client || '—') + '</span></div>'
+    + '<div style="font-size:.74rem;color:#b45309">Signée le ' + fmtDate(v.date) + ' — ' + _jours(v.date, new Date().toISOString().slice(0, 10)) + ' jours sans livraison</div></div>'
+    + '<div style="display:flex;gap:.3rem"><button class="btn" style="font-size:.52rem" onclick="nav(\'livraisons\')">🚗 Livrer</button><button class="btn bd" style="font-size:.52rem" onclick="supprimerVente(' + v.id + ');setTimeout(afficherControles,800)">✕ Supprimer</button></div></div>').join('')
+    : '<div style="color:var(--v);font-size:.78rem">✅ Aucune</div>';
+  // Mois clôturés
+  const c = getClotures(); const fermes = Object.keys(c).filter(m => c[m] && c[m]._info).sort().reverse();
+  if (fermes.length) h += '<div class="stl" style="margin:1.2rem 0 .6rem">Mois clôturés</div>' + fermes.map(m => '<div style="font-size:.76rem;padding:.2rem 0">🔒 ' + lblMois(m) + ' — ' + fmt(c[m]._info.total) + ' — le ' + fmtDate(c[m]._info.date) + ' par ' + _esc(c[m]._info.par) + '</div>').join('');
+  h += '<div style="margin-top:1.2rem"><button class="btn bp" onclick="exporterExcel(\'' + mois + '\')">📥 Export Excel de ' + lblMois(mois) + ' (comptable)</button></div>';
+  zone.innerHTML = h;
+}
+
+// ─── 7. EXPORT EXCEL POUR LA COMPTABLE ────────────────────────
+function _chargerXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => ko(new Error('chargement impossible')); document.head.appendChild(s); });
+}
+async function exporterExcel(mois) {
+  try { await _chargerXLSX(); } catch (e) { return toast('❌ Export impossible : ' + e.message, true); }
+  const agents = agentsDuMois(mois).filter(a => calculerPaye(a, mois).aVerser || calculerPaye(a, mois).nbLivr);
+  const cles = ['comm', 'commM', 'rapid', 'opt', 'avis', 'ov', 'om', 'bonus', 'trim', 'best', 'excep', 'pal'];
+  const noms = { comm:'Commission', commM:'Mandats croisés', rapid:'Prime rapidité', opt:'OPTEVEN', avis:'Avis Google', ov:'Objectif ventes', om:'Objectif mandats', bonus:'Bonus dépassement', trim:'Prime trimestrielle', best:'Meilleur vendeur', excep:'Prime exceptionnelle', pal:'Prime palier' };
+  const paye = agents.map(a => { const P = calculerPaye(a, mois); const r = { 'Vendeur': a }; cles.forEach(k => { const l = P.lignes.find(x => x.cle === k); r[noms[k]] = l ? r2(l.montant) : 0; }); r['Total calculé'] = P.total; r['Ajustement'] = P.ajustement || 0; r['À verser'] = P.aVerser; return r; });
+  const tp = { 'Vendeur': 'TOTAL' }; Object.keys(paye[0] || {}).slice(1).forEach(k => { tp[k] = r2(paye.reduce((s, r) => s + (r[k] || 0), 0)); }); if (paye.length) paye.push(tp);
+  const V = loadVentes().filter(v => v.mois_livraison === mois);
+  const ventes = V.map(v => { const fd = v.frais_detail || {}; return { 'Date vente': v.date, 'Date livraison': v.date_livraison, 'Agence': (v.agence || '').replace('Agence ', ''), 'Vendeur': v.agent, 'Croisé avec': v.mandant || '', 'Véhicule': v.vehicule, 'Client': v.client, 'Type': v.type, 'Prix vente TTC': v.prix_vente, 'Prix achat TTC': v.prix_achat, 'Carte grise (débours)': fd.cg_taxe || 0, 'Frais HT': r2((v.total_frais_ht || 0) - (fd.cg_taxe || 0)), 'Marge nette HT': r2(v.marge_nette_ht), 'Commission vendeur': r2(v.comm_vendeur), 'Part croisée': r2(v.comm_mandant), 'Prime rapidité': v.prime_rapidite || 0, 'OPTEVEN': (v.prime_opteven || 0) > 0 ? 'oui' : '' }; });
+  const marge = r2(V.reduce((s, v) => s + (v.marge_nette_ht || 0), 0)), opt = revenuOptevenTotal(mois), pv = r2(AGENTS.reduce((s, a) => s + payeVendeur(a, mois), 0));
+  const res = [{ 'Poste': 'Marge nette HT des voitures livrées', 'Montant': marge }, { 'Poste': 'OPTEVEN encaissé (480 € × ' + (opt / REVENU_OPTEVEN) + ' contrats)', 'Montant': opt }, { 'Poste': 'Paye totale des vendeurs', 'Montant': -pv }, { 'Poste': 'Résultat société HT (tout payé)', 'Montant': r2(marge + opt - pv) }];
+  ['Saint-Rémy', 'Aix'].forEach(ag => { const lg = 'Agence ' + (ag === 'Aix' ? 'Aix-en-Provence' : 'Saint-Rémy-de-Provence'); const m = r2(V.filter(v => v.agence === lg).reduce((s, v) => s + (v.marge_nette_ht || 0), 0)); res.push({ 'Poste': 'Résultat ' + ag, 'Montant': r2(m + revenuOptevenAgence(ag, mois) - payeAgence(ag, mois)) }); });
+  if (estCloture(mois)) res.push({ 'Poste': 'Paye clôturée le ' + fmtDate(infoCloture(mois).date), 'Montant': '' });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(paye), 'Paye vendeurs');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ventes), 'Ventes livrées');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(res), 'Résultat');
+  XLSX.writeFile(wb, 'Alpilles Automobile - paye ' + mois + '.xlsx');
+  toast('📥 Export de ' + lblMois(mois) + ' téléchargé');
+}
+
+// ─── 8. TABLEAU DE BORD SOCIÉTÉ ───────────────────────────────
+function statsMois(mois) {
+  const V = loadVentes(), M = loadMandats();
+  const liv = V.filter(v => v.mois_livraison === mois);
+  const marge = liv.reduce((s, v) => s + (v.marge_nette_ht || 0), 0);
+  const opt = revenuOptevenTotal(mois), paye = AGENTS.reduce((s, a) => s + payeVendeur(a, mois), 0);
+  const delais = V.filter(v => v.mois === mois && v.date_entree_stock).map(v => _jours(v.date_entree_stock, v.date)).filter(d => d !== null && d >= 0 && d < 400);
+  const mand = M.filter(m => m.mois === mois);
+  return { mois, livraisons: liv.length, signees: V.filter(v => v.mois === mois).length, marge, margeMoy: liv.length ? marge / liv.length : 0, opt, nbOpt: opt / REVENU_OPTEVEN, paye, resultat: marge + opt - paye,
+    delai: delais.length ? Math.round(delais.reduce((s, d) => s + d, 0) / delais.length) : null, mandats: mand.length, exclu: mand.length ? Math.round(mand.filter(m => m.type === 'exclusif').length / mand.length * 100) : null };
+}
+function afficherSociete() {
+  const zone = document.getElementById('soc-zone'); if (!zone) return;
+  const mois = _moisListe(12).filter(m => m >= '2026-04');
+  const S = mois.map(statsMois);
+  const tot = S.reduce((a, s) => ({ livraisons: a.livraisons + s.livraisons, marge: a.marge + s.marge, opt: a.opt + s.opt, paye: a.paye + s.paye, resultat: a.resultat + s.resultat }), { livraisons: 0, marge: 0, opt: 0, paye: 0, resultat: 0 });
+  const cur = S[0], prec = S[1] || {};
+  const kpi = (l, v, sub) => '<div class="kpi hl"><div class="kl">' + l + '</div><div class="kv">' + v + '</div><div class="ks">' + (sub || '') + '</div></div>';
+  const fl = (a, b) => (b ? (a >= b ? '▲ ' : '▼ ') + fmt(Math.abs(a - b)) + ' vs mois précédent' : '');
+  let h = '<div class="kg" style="grid-template-columns:repeat(4,1fr)">'
+    + kpi('Résultat ' + lblMois(cur.mois), fmt(cur.resultat), fl(cur.resultat, prec.resultat))
+    + kpi('Marge moyenne / voiture', fmt(cur.margeMoy), cur.livraisons + ' livraison(s)')
+    + kpi('Délai moyen de vente', cur.delai === null ? '—' : cur.delai + ' j', 'entrée en stock → signature')
+    + kpi('Résultat depuis avril', fmt(tot.resultat), tot.livraisons + ' voitures livrées') + '</div>';
+  const max = Math.max(1, ...S.map(s => Math.abs(s.resultat)));
+  h += '<div class="stl" style="margin-bottom:.5rem">Résultat société HT par mois (tout payé)</div><div style="margin-bottom:1rem">'
+    + S.slice().reverse().map(s => '<div style="display:flex;align-items:center;gap:.5rem;font-size:.72rem;margin:.18rem 0"><span style="width:110px;color:var(--gm)">' + lblMois(s.mois) + '</span><div style="flex:1;background:var(--gc);height:14px;border-radius:2px"><div style="width:' + Math.round(Math.max(0, s.resultat) / max * 100) + '%;height:100%;background:linear-gradient(90deg,var(--ad),var(--a));border-radius:2px"></div></div><span style="width:95px;text-align:right;font-family:IBM Plex Mono,monospace">' + fmt(s.resultat) + '</span></div>').join('') + '</div>';
+  h += '<div style="overflow-x:auto"><table class="vt"><thead><tr><th>Mois</th><th style="text-align:right">Signées</th><th style="text-align:right">Livrées</th><th style="text-align:right">Marge HT</th><th style="text-align:right">Marge / voiture</th><th style="text-align:right">OPTEVEN</th><th style="text-align:right">Paye vendeurs</th><th style="text-align:right">Résultat</th><th style="text-align:right">Délai vente</th><th style="text-align:right">Mandats (% exclu.)</th></tr></thead><tbody>'
+    + S.map(s => '<tr><td>' + lblMois(s.mois) + (estCloture(s.mois) ? ' 🔒' : '') + '</td><td style="text-align:right">' + s.signees + '</td><td style="text-align:right">' + s.livraisons + '</td><td style="text-align:right">' + fmt(s.marge) + '</td><td style="text-align:right">' + fmt(s.margeMoy) + '</td><td style="text-align:right">' + s.nbOpt + '</td><td style="text-align:right">' + fmt(s.paye) + '</td><td style="text-align:right;font-weight:700">' + fmt(s.resultat) + '</td><td style="text-align:right">' + (s.delai === null ? '—' : s.delai + ' j') + '</td><td style="text-align:right">' + s.mandats + (s.exclu === null ? '' : ' (' + s.exclu + ' %)') + '</td></tr>').join('')
+    + '<tr class="tr"><td>Total</td><td></td><td style="text-align:right">' + tot.livraisons + '</td><td style="text-align:right">' + fmt(tot.marge) + '</td><td></td><td style="text-align:right">' + Math.round(tot.opt / REVENU_OPTEVEN) + '</td><td style="text-align:right">' + fmt(tot.paye) + '</td><td style="text-align:right">' + fmt(tot.resultat) + '</td><td></td><td></td></tr></tbody></table></div>';
+  // par agence pour le mois sélectionné
+  const ag = ['Saint-Rémy', 'Aix'].map(a => { const lg = 'Agence ' + (a === 'Aix' ? 'Aix-en-Provence' : 'Saint-Rémy-de-Provence'); const liv = loadVentes().filter(v => v.mois_livraison === cur.mois && v.agence === lg); const m = liv.reduce((s, v) => s + (v.marge_nette_ht || 0), 0); const p = payeAgence(a, cur.mois), o = revenuOptevenAgence(a, cur.mois); return { a, n: liv.length, m, p, o, r: m + o - p }; });
+  h += '<div class="stl" style="margin:1rem 0 .5rem">Par agence — ' + lblMois(cur.mois) + '</div><div class="ag">' + ag.map(x => '<div class="ac"><h4>' + x.a + '</h4><div class="ar"><span>Livraisons</span><span>' + x.n + '</span></div><div class="ar"><span>Marge HT</span><span>' + fmt(x.m) + '</span></div><div class="ar"><span>OPTEVEN</span><span>' + fmt(x.o) + '</span></div><div class="ar"><span>Paye vendeurs</span><span>− ' + fmt(x.p) + '</span></div><div class="ar"><span>Résultat</span><span>' + fmt(x.r) + '</span></div></div>').join('') + '</div>';
+  h += '<div style="margin-top:1rem"><button class="btn bp" onclick="exporterExcel(\'' + cur.mois + '\')">📥 Export Excel de ' + lblMois(cur.mois) + '</button></div>';
+  zone.innerHTML = h;
+}
+
+// ─── Branchement des nouveaux onglets ─────────────────────────
+(function () {
+  const navOrig = nav;
+  nav = function (id) { navOrig(id); if (id === 'controles') afficherControles(); if (id === 'societe') afficherSociete(); };
+  const coOrig = seConnecter;
+  seConnecter = function (nom) {
+    const r = coOrig(nom);
+    const tc = document.getElementById('t-controles'), ts = document.getElementById('t-societe');
+    if (tc) tc.style.display = MANAGERS.includes(CURRENT_USER) ? '' : 'none';
+    if (ts) ts.style.display = CURRENT_USER === 'Julien' ? '' : 'none';
+    return r;
+  };
+})();
 
 // ═══ INIT
 // Pré-configurer le token GitHub (déjà intégré — pas besoin de le saisir)
