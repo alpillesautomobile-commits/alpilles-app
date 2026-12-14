@@ -1616,10 +1616,10 @@ function enregistrer() {
   if (type === 'direct')        { cv = 0; cm = 0; }
   else if (type === 'classique') { const t = tauxClassique(mnHt, agent, moisVente, document.querySelector('input[name="via-prosp"]:checked')?.value === 'oui'); cv = mnHt * t; }
   else if (type === 'stock')        { cv = mnHt * 0.20; }
-  else if (type === 'stock_croise') { cv = mnHt * 0.10; cm = mnHt * 0.10; }
-  if (GERANTS.includes(agent)) cv = 0;
-  if (GERANTS.includes(mandant)) cm = 0; else if (type === 'stock_10') { cv = mnHt * 0.10; cm = 0; }
+  else if (type === 'stock_croise') { cv = mnHt * 0.10; cm = mnHt * 0.10; } else if (type === 'stock_10') { cv = mnHt * 0.10; cm = 0; }
   else { cv = mnHt * 0.20; cm = mnHt * 0.20; }
+  if (GERANTS.includes(agent)) cv = 0;
+  if (GERANTS.includes(mandant)) cm = 0;
   const pe  = getNum('prime_excep');
   const pot = getNum('prime_opteven');
   const msh = Math.round((mnHt - cv - cm - pe - pot + (pot > 0 ? 480 : 0)) * 100) / 100;
