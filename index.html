@@ -2121,11 +2121,18 @@ function _mergeExtras(remote) {
       if (absentRemote || lt > rt) { if (!res[mo]) res[mo] = {}; res[mo][ag] = L[mo][ag]; if (lt) out.extras_ts[k] = lt; }
     }));
     out[kind] = res;
-    localStorage.setItem(key, JSON.stringify(res));
+    // une valeur null = montant effacé (gardé sur GitHub pour que l'effacement se propage)
+    const propre = {}; Object.keys(res).forEach(mo => Object.keys(res[mo] || {}).forEach(ag => { if (res[mo][ag] !== null && res[mo][ag] !== undefined) { if (!propre[mo]) propre[mo] = {}; propre[mo][ag] = res[mo][ag]; } }));
+    localStorage.setItem(key, JSON.stringify(propre));
   });
   Object.keys(lts).forEach(k => { if (!out.extras_ts[k] || lts[k] > out.extras_ts[k]) out.extras_ts[k] = lts[k]; });
   localStorage.setItem('aa_extras_ts', JSON.stringify(out.extras_ts));
   return out;
+}
+// Efface un montant « Versé agent » : la paye revient au montant calculé.
+function effacerPayeReel(ag, mo) {
+  const pr = _lsGet('aa_paye_reel', {}); if (!pr[mo]) pr[mo] = {}; pr[mo][ag] = null;
+  localStorage.setItem('aa_paye_reel', JSON.stringify(pr)); _touchExtra('paye_reel', mo, ag); return ghPush();
 }
 function _extrasDiffer(remote) {
   const m = _mergeExtras(remote);
@@ -3037,7 +3044,7 @@ function imprimerFiche(agent, moisForce) {
   if (!lignes.length) corps = '<tr><td colspan="3" class="vide">Rien à verser ce mois-ci.</td></tr>';
   corps += '<tr class="tot"><td></td><td>TOTAL</td><td class="mt">' + fm(P.total) + '</td></tr>';
   if (P.verse !== null && Math.abs(P.ajustement) > 0.005) {
-    corps += ligneHtml(P.ajustement > 0 ? '➕' : '➖', 'Ajustement décidé avec Julien', 'Montant versé fixé à ' + fm(P.verse), P.ajustement);
+    corps += ligneHtml(P.ajustement > 0 ? '➕' : '➖', 'Ajustement sur le montant versé', 'Montant versé enregistré : ' + fm(P.verse), P.ajustement);
   }
 
   const voituresHtml = P.voitures.length ? (
