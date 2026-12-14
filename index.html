@@ -3301,7 +3301,10 @@ function controlesMois(mois) {
     if (['croise', 'stock_croise'].includes(v.type) && (!v.mandant || v.mandant === v.agent)) add('rouge', v, 'Vente croisée sans deuxième vendeur');
     if (v.agent && !estActif(v.agent, v.mois) && v.mois >= (DEPARTS[v.agent] || '9999')) add('orange', v, v.agent + ' ne fait plus partie de la société');
     if ((v.prime_opteven || 0) > 0 && ![100, 150].includes(Number(v.prime_opteven))) add('orange', v, 'OPTEVEN saisi à ' + fmt(v.prime_opteven) + ' (compté comme 1 contrat)');
-    if (m > 0 && !GERANTS.includes(v.agent)) {
+    // Taux : contrôlé seulement sur les voitures livrées et payées avec les règles actuelles.
+    // Une vente en attente est recalculée à la livraison ; les mois anciens sont déjà payés.
+    const moisRegles = (typeof DEBUT_REGLES_PAR_AGENT !== 'undefined' && DEBUT_REGLES_PAR_AGENT[v.agent]) || DEBUT_REGLES_2026_12;
+    if (m > 0 && !GERANTS.includes(v.agent) && _livree(v) && v.mois_livraison >= moisRegles) {
       // Pour une voiture livrée, on contrôle ce que le bulletin paie vraiment (taux recalculé en fin de mois), pas la fiche.
       const [tv, tm] = tauxAttendu(v);
       let commPayee = v.comm_vendeur || 0;
