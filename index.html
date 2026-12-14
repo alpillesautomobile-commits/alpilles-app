@@ -174,12 +174,10 @@ tbody td:not(:first-child){text-align:right}
       <div style="display:flex;flex-direction:column;gap:.6rem">
         <button onclick="selectUser('Julien')" style="background:#1a1a1a;color:#fafaf8;border:none;padding:.75rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left">👑 Julien — Manager</button>
         <button onclick="selectUser('Jules')" style="background:#1a1a1a;color:#fafaf8;border:none;padding:.75rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left">👑 Jules — Manager Aix</button>
-        <button onclick="selectUser('Adrien')" style="background:transparent;color:#1a1a1a;border:1.5px solid #1a1a1a;padding:.75rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left">👤 Adrien</button>
         <button onclick="selectUser('Léo')" style="background:transparent;color:#1a1a1a;border:1.5px solid #1a1a1a;padding:.75rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left">👤 Léo</button>
         <button onclick="selectUser('Aurélien')" style="background:transparent;color:#1a1a1a;border:1.5px solid #1a1a1a;padding:.75rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left">👤 Aurélien</button>
         <button onclick="selectUser('Tom')" style="background:transparent;color:#1a1a1a;border:1.5px solid #1a1a1a;padding:.75rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left">👤 Tom</button>
         <button onclick="selectUser('Nael')" style="background:transparent;color:#1a1a1a;border:1.5px solid #1a1a1a;padding:.75rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left">👤 Nael</button>
-        <button onclick="selectUser('Jeremy')" style="background:transparent;color:#1a1a1a;border:1.5px solid #1a1a1a;padding:.75rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left">👤 Jeremy</button>
       </div>
     </div>
 
@@ -254,7 +252,7 @@ tbody td:not(:first-child){text-align:right}
             <option>Agence Aix-en-Provence</option></select></div>
         <div class="fl"><label>Agent commercial</label>
           <select id="agent" onchange="calcFiche()"><option value="">— Sélectionner —</option>
-            <option>Jules</option><option>Adrien</option><option>Léo</option><option>Aurélien</option><option>Tom</option><option>Nael</option><option>Julien</option><option>Jeremy</option></select></div>
+            <option>Jules</option><option>Léo</option><option>Aurélien</option><option>Tom</option><option>Nael</option><option>Julien</option></select></div>
         <div class="fl"><label>Date de la vente</label><input type="date" id="date_vente" oninput="calcFiche()"></div>
         <div class="fl"><label>Date d'entrée en stock</label><input type="date" id="date_entree_stock" oninput="calcFiche()" autocomplete="off"></div>
         <div class="fl"><label>Nom du client</label><input type="text" id="client" placeholder="Nom Prénom"></div>
@@ -266,7 +264,7 @@ tbody td:not(:first-child){text-align:right}
             <option value="croise">Mandat croisé (20%/20%)</option><option value="stock_croise">Stock croisé (10%)</option><option value="direct">Vente direction (0%)</option></select></div>
         <div class="fl" id="bloc-mandant" style="display:none"><label>Croisé avec *</label>
           <select id="agent_mandant"><option value="">— Sélectionner —</option>
-            <option>Jules</option><option>Adrien</option><option>Léo</option><option>Aurélien</option><option>Tom</option><option>Nael</option><option>Julien</option><option>Jeremy</option></select></div>
+            <option>Jules</option><option>Léo</option><option>Aurélien</option><option>Tom</option><option>Nael</option><option>Julien</option></select></div>
         <div class="fl"><label>Prix de vente TTC (€)</label><input type="number" id="prix_vente" placeholder="0" min="0" step="1" oninput="calcFiche()"></div>
         <div class="fl"><label>Prix d'achat TTC (€)</label><input type="number" id="prix_achat" placeholder="0" min="0" step="1" oninput="calcFiche()"></div>
         <div class="fl fc"><label>Marge brute véhicule — calculé auto</label><input type="text" id="marge_brute" readonly placeholder="—"></div>
@@ -386,7 +384,7 @@ tbody td:not(:first-child){text-align:right}
       <div class="gr" style="margin-bottom:.7rem">
         <div class="fl"><label>Agent</label>
           <select id="m-agent" onchange="autoAgenceMandat()"><option value="">— Sélectionner —</option>
-            <option>Jules</option><option>Adrien</option><option>Léo</option><option>Aurélien</option><option>Tom</option><option>Nael</option><option>Julien</option><option>Jeremy</option></select></div>
+            <option>Jules</option><option>Léo</option><option>Aurélien</option><option>Tom</option><option>Nael</option><option>Julien</option></select></div>
         <div class="fl"><label>Date</label><input type="date" id="m-date"></div>
         <div class="fl fc"><label>Véhicule (Marque Modèle)</label><input type="text" id="m-vehicule" placeholder="ex: Peugeot 3008 2021"></div>
         <div class="fl"><label>Nom du propriétaire</label><input type="text" id="m-proprio" placeholder="Nom Prénom"></div>
@@ -591,6 +589,7 @@ function getDeletedIds(storageKey) {
 }
 
 function seConnecter(nom) {
+  if (!estActif(nom)) { localStorage.removeItem('aa_user'); toast(nom + ' ne fait plus partie de la société', true); return; }
   CURRENT_USER = nom;
   localStorage.setItem('aa_user', nom);
   document.getElementById('login-screen').style.display = 'none';
@@ -693,12 +692,14 @@ async function ghRead() {
   if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
   const j = await r.json();
   const data = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, '')))));
+  window._remoteExtras = { paye_reel: data.paye_reel || {}, unlock40: data.unlock40 || {}, extras_ts: data.extras_ts || {} };
   return { data, sha: j.sha };
 }
 
 // Écrit data.json dans GitHub avec le SHA courant (retry 1x si conflit SHA)
 async function ghWrite(data, sha, retries) {
   if (retries === undefined) retries = 3;
+  try { const ex = _mergeExtras(window._remoteExtras || {}); data.paye_reel = ex.paye_reel; data.unlock40 = ex.unlock40; data.extras_ts = ex.extras_ts; } catch (e) { console.error('extras', e); }
   const token = getGhToken();
   if (!token) throw new Error('Token GitHub non configuré');
   const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
@@ -770,7 +771,7 @@ async function syncLoad() {
     const mergedMandats = Object.values(byIdM);
 
     // Pousser vers GitHub si on a des nouveautés locales ou des suppressions nouvelles
-    const needsPush = unsavedV.length > 0 || unsavedM.length > 0
+    const needsPush = _extrasDiffer(window._remoteExtras) || unsavedV.length > 0 || unsavedM.length > 0
       || deletedV.size > (ghData.deleted_ventes || []).length
       || deletedM.size > (ghData.deleted_mandats || []).length;
     if (needsPush) {
@@ -1605,7 +1606,7 @@ function enregistrer() {
   const moisVente = getMois(dateStr);
   let cv = 0, cm = 0;
   if (type === 'direct')        { cv = 0; cm = 0; }
-  else if (type === 'classique') { const t = getUnlock40(agent, moisVente) ? 0.40 : calcTauxComm(mnHt, agent, moisVente); cv = mnHt * t; }
+  else if (type === 'classique') { const t = tauxClassique(mnHt, agent, moisVente, document.querySelector('input[name="via-prosp"]:checked')?.value === 'oui'); cv = mnHt * t; }
   else if (type === 'stock')        { cv = mnHt * 0.20; }
   else if (type === 'stock_croise') { cv = mnHt * 0.10; cm = mnHt * 0.10; } else if (type === 'stock_10') { cv = mnHt * 0.10; cm = 0; }
   else { cv = mnHt * 0.20; cm = mnHt * 0.20; }
@@ -1665,12 +1666,14 @@ function enregistrer() {
   resetFiche(true);
 }
 
+function _ensureOpt(selId, nom) { const el = document.getElementById(selId); if (el && nom && ![...el.options].some(o => o.value === nom)) { const o = document.createElement('option'); o.textContent = nom; el.appendChild(o); } }
 function editerVente(id) {
   const v = loadVentes().find(v => v.id === id);
   if (!v) return toast('Vente introuvable', true);
   EDITING_ID = id;
   // Remplir le formulaire
   const set = (elId, val) => { const e = document.getElementById(elId); if (e) e.value = val || ''; };
+  _ensureOpt('agent', v.agent); _ensureOpt('agent_mandant', v.mandant);
   set('agence', v.agence); set('agent', v.agent); set('date_vente', v.date);
   set('date_entree_stock', v.date_entree_stock||'');
   set('client', v.client); set('vehicule', v.vehicule);
@@ -1896,8 +1899,8 @@ function validerLivraison(id) {
   // en avril sont payées à 40% même si elles sont livrées en mai.
   let cvFinal = v.comm_vendeur;
   if (v.type === 'classique') {
-    const taux = (getUnlock40(v.agent,v.mois))?0.40:calcTauxComm(v.marge_nette_ht, v.agent, v.mois);
-    cvFinal = Math.max(v.comm_vendeur, Math.round(v.marge_nette_ht * taux * 100) / 100);
+    const taux = tauxClassique(v.marge_nette_ht, v.agent, v.mois, v.via_prospectrice, moisLiv);
+    cvFinal = Math.round(v.marge_nette_ht * taux * 100) / 100;
   }
   const mshFinal = Math.round((v.marge_nette_ht - cvFinal - (v.comm_mandant||0) - (v.prime_excep||0) - (v.prime_opteven||0) - (v.prime_rapidite||0) + ((v.prime_opteven||0)>0?380:0)) * 100) / 100;
 
@@ -1962,50 +1965,171 @@ function toggleAvisMand(id, val) {
 
 // ═══ UNLOCK40 HELPERS (top-level for afficherAgent)
 function getUnlock40(ag,mo){var p=JSON.parse(localStorage.getItem('aa_unlock40')||'{}'  );return !!(p[mo]&&p[mo][ag]);}
-function saveUnlock40(ag,mo,val){var p=JSON.parse(localStorage.getItem('aa_unlock40')||'{}'  );if(!p[mo])p[mo]={};p[mo][ag]=!!val;localStorage.setItem('aa_unlock40',JSON.stringify(p));try{afficherDashboard();}catch(e){}}
-function calcPayeTotal(agent,moisSel){
-  try{
-    var tousMandats=loadMandats().filter(function(m){return m.mois===moisSel&&m.agent===agent;});
-    var allV=loadVentes();
-    var ventes=allV.filter(function(v){return v.agent===agent&&v.mois===moisSel;});
-    var ventesLivr=allV.filter(function(v){return v.agent===agent&&v.mois_livraison===moisSel;});
-    var mandatsCroisees=allV.filter(function(v){return v.mois_livraison===moisSel&&v.type==='croise'&&v.mandant===agent;});
-    var p=getObjForMonth(agent,moisSel);
-    var nb=ventes.length;var nbM=tousMandats.length;
-    var marge=ventesLivr.reduce(function(s,v){return s+(v.marge_nette_ht||0);},0);
-    var at40=getUnlock40(agent,moisSel)||(nb/(p.obj_ventes||10)>=0.8&&nbM/(p.obj_mandats||8)>=0.8);
-    var comm=ventesLivr.reduce(function(s,v){
-      if(!at40||v.via_prospectrice||v.type!=='classique')return s+(v.comm_vendeur||0);
-      return s+(v.comm_vendeur||0);
-    },0);
-    var commM=mandatsCroisees.reduce(function(s,v){return s+(v.comm_mandant||0);},0);
-    var avisGain=ventesLivr.reduce(function(s,v){
-      var acq=v.avis_acquereur||v.avis_google||'attente';
-      var mand=v.avis_mandant||'attente';
-      return s+(acq==='oui'?15:0)+(mand==='oui'?15:0);
-    },0);
-    var primeRapid=ventesLivr.reduce(function(s,v){return s+(v.prime_rapidite||0);},0);
-    var excep=ventesLivr.reduce(function(s,v){return s+(v.prime_excep||0);},0);
-    var opteven=ventesLivr.reduce(function(s,v){return s+(v.prime_opteven||0);},0);
-    var obj_v=p.obj_ventes||10;var obj_m=p.obj_mandats||8;
-    var primeOv=nb>=obj_v?(p.prime_obj_ventes||250):0;
-    var primeOm=nbM>=obj_m?(p.prime_obj_mandats||150):0;
-    var bonus=(nb-obj_v)>=8?((nb-obj_v)*(p.bonus_dep||100)):0;
-    var primePal=palier(marge);
-    var trimData=calcPrimeTrim(agent,moisSel);
-    var isBest=calcPrimeBestAgent(agent,moisSel);
-    var primeBest=isBest?150:0;
-    return comm+commM+avisGain+primeRapid+excep+opteven+primePal+primeOv+primeOm+bonus+(trimData?trimData.prime||0:0)+primeBest;
-  }catch(e){return 0;}
+function saveUnlock40(ag,mo,val){var p=JSON.parse(localStorage.getItem('aa_unlock40')||'{}'  );if(!p[mo])p[mo]={};p[mo][ag]=!!val;localStorage.setItem('aa_unlock40',JSON.stringify(p));_touchExtra('unlock40',mo,ag);ghPush();try{afficherDashboard();}catch(e){}}
+// ═══════════════════════════════════════════════════════════════
+// ═══ CALCUL DE PAYE UNIQUE — décembre 2026
+// Une seule fonction, utilisée par : tableau de bord, bulletin imprimé,
+// récap manager, champ « Versé agent », bilan. Plus aucun autre calcul.
+// ═══════════════════════════════════════════════════════════════
+
+// Vendeurs partis : plus de connexion ni de saisie à partir de ce mois.
+// Leur historique (mois précédents) reste visible.
+const DEPARTS = { 'Adrien':'2026-12', 'Jeremy':'2026-12', 'Marie':'2026-12' };
+function moisCourant() { return new Date().toISOString().slice(0,7); }
+function estActif(a, mois) { const d = DEPARTS[a]; return !d || (mois || moisCourant()) < d; }
+function agentsDuMois(mois) {
+  const V = loadVentes();
+  return AGENTS.filter(a => estActif(a, mois) || V.some(v => (v.agent === a || v.mandant === a) && v.mois_livraison === mois));
 }
+function r2(x) { return Math.round((x || 0) * 100) / 100; }
+
+// Taux d'une vente classique.
+// 30 % par défaut. 40 % seulement si marge ≥ 1 000 € HT ET (objectifs à 80 % ou déblocage manuel).
+// Vente via téléprospectrice : toujours 30 %.
+function tauxClassique(mnHt, agent, moisVente, viaProsp, moisLivr) {
+  if (viaProsp) return 0.30;
+  if ((mnHt || 0) < 1000) return 0.30;
+  if (getUnlock40(agent, moisVente) || (moisLivr && getUnlock40(agent, moisLivr))) return 0.40;
+  return calcTauxComm(mnHt, agent, moisVente);
+}
+
+// OPTEVEN : payé au mois où le contrat a été signé.
+function moisOpteven(v) {
+  return v.mois_opteven || (v.date_opteven ? getMois(v.date_opteven) : null) || v.mois;
+}
+
+// Trimestres (exercice démarrant en juillet) : la prime trimestrielle est payée UNE fois,
+// dans le dernier mois du trimestre (septembre, décembre, mars, juin).
+function finDeTrimestre(mois) { const m = parseInt(mois.split('-')[1]); return m % 3 === 0; }
+
+// Règles en vigueur à partir de décembre 2026. Les mois d'avant restent calculés
+// exactement comme le bulletin de l'époque (historique figé, déjà payé).
+const DEBUT_REGLES_2026_12 = '2026-12';
+
+function calculerPaye(agent, mois) {
+  const nouveau = mois >= DEBUT_REGLES_2026_12;
+  const V = loadVentes(), M = loadMandats();
+  const p = getObjForMonth(agent, mois) || {};
+  const g = (loadParams() || {})._global || {};
+  const def = (x, d) => (x === undefined || x === null || x === '') ? d : Number(x);
+
+  const livrees  = V.filter(v => v.agent === agent && v.mois_livraison === mois);
+  const signees  = V.filter(v => v.agent === agent && v.mois === mois);
+  const mandats  = M.filter(m => m.agent === agent && m.mois === mois);
+  const croises  = nouveau
+    ? V.filter(v => v.mandant === agent && v.agent !== agent && v.mois_livraison === mois && (v.comm_mandant || 0) > 0)
+    : V.filter(v => v.mois_livraison === mois && v.type === 'croise' && v.mandant === agent);
+  const moisOptLegacy = v => v.mois_opteven || v.mois_livraison || v.mois;
+  const contrats = nouveau
+    ? V.filter(v => v.agent === agent && (v.prime_opteven || 0) > 0 && moisOpteven(v) === mois)
+    : (mois >= '2026-07' ? V.filter(v => v.agent === agent && (v.prime_opteven || 0) > 0 && moisOptLegacy(v) === mois)
+                         : livrees.filter(v => (v.prime_opteven || 0) > 0));
+
+  const objV = nouveau ? def(p.obj_ventes, 10) : (p.obj_ventes || 10), objM = nouveau ? def(p.obj_mandats, 8) : (p.obj_mandats || 8);
+  const nb = signees.length, nbM = mandats.length;
+
+  const comm   = r2(livrees.reduce((s, v) => s + r2(v.comm_vendeur), 0));
+  const commM  = r2(croises.reduce((s, v) => s + r2(v.comm_mandant), 0));
+  const rapid  = r2(livrees.reduce((s, v) => s + (v.prime_rapidite || 0), 0));
+  const nbAvis = livrees.reduce((s, v) => s + ((v.avis_acquereur || v.avis_google) === 'oui' ? 1 : 0) + (v.avis_mandant === 'oui' ? 1 : 0), 0);
+  const avis   = nbAvis * 15;
+  const avisAtt= livrees.filter(v => (v.avis_acquereur || v.avis_google || 'attente') === 'attente' || (v.avis_mandant || 'attente') === 'attente').length;
+  const excep  = r2(livrees.reduce((s, v) => s + (v.prime_excep || 0), 0));
+
+  const nbOpt   = contrats.length;
+  const tauxOpt = nbOpt >= def(g.palier_opteven, 4) ? def(g.comm_opteven_haut, 150) : def(g.comm_opteven_bas, 100);
+  const opteven = (nouveau || mois >= '2026-07') ? nbOpt * tauxOpt : r2(contrats.reduce((s, v) => s + (v.prime_opteven || 0), 0));
+
+  const primeOv = nouveau ? ((objV > 0 && nb  >= objV) ? def(p.prime_obj_ventes, 250)  : 0) : (nb  >= objV ? (p.prime_obj_ventes  || 250) : 0);
+  const primeOm = nouveau ? ((objM > 0 && nbM >= objM) ? def(p.prime_obj_mandats, 150) : 0) : (nbM >= objM ? (p.prime_obj_mandats || 150) : 0);
+  const depasse = nb - objV;
+  const tauxBonus = nouveau ? def(p.bonus_dep, 50) : (p.bonus_dep || 100);
+  const bonus   = nouveau ? (depasse >= 8 ? depasse * tauxBonus : 0) : (depasse > 0 ? depasse * tauxBonus : 0);
+
+  const trimData = calcPrimeTrim(agent, mois);
+  const trim     = (!nouveau || finDeTrimestre(mois)) ? (trimData.prime || 0) : 0;
+  const best     = calcPrimeBestAgent(agent, mois) ? 150 : 0;
+  const marge    = livrees.reduce((s, v) => s + (v.marge_nette_ht || 0), 0);
+  const primePal = nouveau ? 0 : palier(marge); // supprimée à partir de déc. 2026 (doublon de la prime trimestrielle)
+
+  const lignes = [
+    { cle:'comm',  icone:'🚗', label:'Commission sur tes voitures livrées', detail: livrees.length + ' voiture' + (livrees.length > 1 ? 's' : '') + ' livrée' + (livrees.length > 1 ? 's' : ''), montant: comm },
+    { cle:'commM', icone:'🤝', label:'Commission mandats croisés', detail: croises.length + ' voiture' + (croises.length > 1 ? 's' : '') + ' vendue' + (croises.length > 1 ? 's' : '') + ' par un collègue', montant: commM },
+    { cle:'rapid', icone:'⚡', label:'Prime rapidité', detail: (rapid / 30) + ' × 30 € (vendue en 15 jours ou moins)', montant: rapid },
+    { cle:'opt',   icone:'🛡️', label:'Contrats OPTEVEN', detail: nbOpt + ' contrat' + (nbOpt > 1 ? 's' : '') + ' signé' + (nbOpt > 1 ? 's' : '') + ((nouveau || mois >= '2026-07') ? ' × ' + tauxOpt + ' €' : ''), montant: opteven },
+    { cle:'avis',  icone:'⭐', label:'Avis Google', detail: nbAvis + ' avis × 15 €', montant: avis },
+    { cle:'ov',    icone:'🎯', label:'Objectif ventes atteint', detail: nb + ' ventes / objectif ' + objV, montant: primeOv },
+    { cle:'om',    icone:'📋', label:'Objectif mandats atteint', detail: nbM + ' mandats / objectif ' + objM, montant: primeOm },
+    { cle:'bonus', icone:'🚀', label:'Bonus dépassement', detail: depasse + ' ventes au-delà de l\'objectif × ' + tauxBonus + ' €', montant: bonus },
+    { cle:'pal',   icone:'💶', label:'Prime palier marge', detail: 'Marge du mois : ' + fmt(marge), montant: primePal },
+    { cle:'trim',  icone:'📊', label:'Prime trimestrielle', detail: 'Marge du trimestre : ' + fmt(trimData.marge || 0), montant: trim },
+    { cle:'best',  icone:'🏆', label:'Meilleur vendeur', detail: '', montant: best },
+    { cle:'excep', icone:'🎁', label:'Prime exceptionnelle', detail: '', montant: excep },
+  ];
+  const total = r2(lignes.reduce((s, l) => s + l.montant, 0));
+
+  let verse = null;
+  try { const pr = JSON.parse(localStorage.getItem('aa_paye_reel') || '{}'); if (pr[mois] && pr[mois][agent] !== undefined && pr[mois][agent] !== null) verse = r2(parseFloat(pr[mois][agent])); } catch (e) {}
+  const ajustement = verse === null ? 0 : r2(verse - total);
+  const aVerser = verse === null ? total : verse;
+
+  const voitures = livrees.map(v => ({
+    voiture: v.vehicule || '', client: v.client || '', type: v.type, dateLivr: v.date_livraison,
+    marge: r2(v.marge_nette_ht), comm: r2(v.comm_vendeur),
+    taux: (v.marge_nette_ht || 0) > 0 ? Math.round((v.comm_vendeur || 0) / v.marge_nette_ht * 100) : 0,
+    rapid: v.prime_rapidite || 0, viaProsp: !!v.via_prospectrice
+  }));
+
+  return {
+    agent, mois, lignes, total, verse, ajustement, aVerser, voitures,
+    croises: croises.map(v => ({ voiture: v.vehicule || '', vendeur: v.agent, marge: r2(v.marge_nette_ht), comm: r2(v.comm_mandant) })),
+    contrats: contrats.map(v => ({ voiture: v.vehicule || '', client: v.client || '', date: v.date_opteven || v.date, montant: (nouveau || mois >= '2026-07') ? tauxOpt : (v.prime_opteven || 0) })),
+    // valeurs à plat pour l'affichage existant
+    comm, commM, rapid, avis, avisAtt, excep, opteven, nbOpt, tauxOpt, primeOv, primeOm, bonus, primePal,
+    trimData: { prime: trim, marge: trimData.marge || 0, manquant: trimData.manquant || 0, prochainPalier: trimData.prochainPalier || 0, primeAcquise: trimData.prime || 0 },
+    best, nb, nbM, objV, objM, nbLivr: livrees.length
+  };
+}
+
+// Compatibilité : partout où l'ancien code demandait le total, il reçoit le même chiffre.
+function calcPayeTotal(agent, mois) { try { return calculerPaye(agent, mois).total; } catch (e) { console.error('calcPayeTotal', e); return 0; } }
+
+// ═══ Sauvegarde sur GitHub des déblocages 40 % et des montants versés
+// (avant : uniquement dans le navigateur de l'ordinateur).
+function _lsGet(k, d) { try { const x = JSON.parse(localStorage.getItem(k)); return (x && typeof x === 'object' && !Array.isArray(x)) ? x : d; } catch (e) { return d; } }
+function _touchExtra(kind, mo, ag) { const ts = _lsGet('aa_extras_ts', {}); ts[kind + '|' + mo + '|' + ag] = Date.now(); localStorage.setItem('aa_extras_ts', JSON.stringify(ts)); }
+function _mergeExtras(remote) {
+  remote = remote || {};
+  const rts = remote.extras_ts || {}, lts = _lsGet('aa_extras_ts', {});
+  const out = { extras_ts: Object.assign({}, rts) };
+  [['paye_reel', 'aa_paye_reel'], ['unlock40', 'aa_unlock40']].forEach(([kind, key]) => {
+    const R = remote[kind] || {}, L = _lsGet(key, {}), res = JSON.parse(JSON.stringify(R));
+    Object.keys(L).forEach(mo => Object.keys(L[mo] || {}).forEach(ag => {
+      const k = kind + '|' + mo + '|' + ag, lt = lts[k] || 0, rt = rts[k] || 0;
+      const absentRemote = !(R[mo] && R[mo][ag] !== undefined);
+      if (absentRemote || lt > rt) { if (!res[mo]) res[mo] = {}; res[mo][ag] = L[mo][ag]; if (lt) out.extras_ts[k] = lt; }
+    }));
+    out[kind] = res;
+    localStorage.setItem(key, JSON.stringify(res));
+  });
+  Object.keys(lts).forEach(k => { if (!out.extras_ts[k] || lts[k] > out.extras_ts[k]) out.extras_ts[k] = lts[k]; });
+  localStorage.setItem('aa_extras_ts', JSON.stringify(out.extras_ts));
+  return out;
+}
+function _extrasDiffer(remote) {
+  const m = _mergeExtras(remote);
+  return JSON.stringify(m.paye_reel) !== JSON.stringify((remote || {}).paye_reel || {})
+      || JSON.stringify(m.unlock40)  !== JSON.stringify((remote || {}).unlock40  || {});
+}
+
 // ═══ RECAP AGENT
 function afficherRecap() {
   window.getJulesPaye=function(mois){var p=JSON.parse(localStorage.getItem('aa_jules_paye')||'{}');return parseFloat(p[mois])||0;};
   window.saveJulesPaye=function(val,mois){var p=JSON.parse(localStorage.getItem('aa_jules_paye')||'{}');p[mois]=parseFloat(val)||0;localStorage.setItem('aa_jules_paye',JSON.stringify(p));try{afficherDashboard();}catch(e){}};
   window.getUnlock40=function(ag,mo){var p=JSON.parse(localStorage.getItem('aa_unlock40')||'{}');return !!(p[mo]&&p[mo][ag]);};
-  window.setUnlock40=function(ag,mo,val){var p=JSON.parse(localStorage.getItem('aa_unlock40')||'{}');if(!p[mo])p[mo]={};p[mo][ag]=!!val;localStorage.setItem('aa_unlock40',JSON.stringify(p));try{afficherDashboard();}catch(e){}return false;};
+  window.setUnlock40=function(ag,mo,val){var p=JSON.parse(localStorage.getItem('aa_unlock40')||'{}');if(!p[mo])p[mo]={};p[mo][ag]=!!val;localStorage.setItem('aa_unlock40',JSON.stringify(p));_touchExtra('unlock40',mo,ag);ghPush();try{afficherDashboard();}catch(e){}return false;};
   window.getPrime=function(ag,mo){var p=JSON.parse(localStorage.getItem('aa_prime_ex')||'{}');return(p[mo]&&p[mo][ag])||0;};
-  window.savePayeReel=function(ag,mo,val){var pr=JSON.parse(localStorage.getItem('aa_paye_reel')||'{}');if(!pr[mo])pr[mo]={};pr[mo][ag]=parseFloat(val)||0;localStorage.setItem('aa_paye_reel',JSON.stringify(pr));var tv=AGENTS.reduce(function(s,a){var ov=(pr[mo]&&pr[mo][a]!==undefined)?parseFloat(pr[mo][a]):null;return s+(ov!==null?ov:calcPayeTotal(a,mo));},0);var mg=window._recapTotalMarge||0;var el=document.getElementById('recap-total-verse');if(el)el.textContent=fmt(tv);var re=document.getElementById('recap-resultat-net');if(re){re.textContent=fmt(mg-tv);re.style.color=(mg-tv)>=0?'var(--gm)':'#e55';}toast('✅ Paye de '+ag+' enregistrée');try{afficherDashboard();}catch(e){}};
+  window.savePayeReel=function(ag,mo,val){var pr=JSON.parse(localStorage.getItem('aa_paye_reel')||'{}');if(!pr[mo])pr[mo]={};pr[mo][ag]=parseFloat(val)||0;localStorage.setItem('aa_paye_reel',JSON.stringify(pr));_touchExtra('paye_reel',mo,ag);ghPush();var tv=AGENTS.reduce(function(s,a){var ov=(pr[mo]&&pr[mo][a]!==undefined)?parseFloat(pr[mo][a]):null;return s+(ov!==null?ov:calcPayeTotal(a,mo));},0);var mg=window._recapTotalMarge||0;var el=document.getElementById('recap-total-verse');if(el)el.textContent=fmt(tv);var re=document.getElementById('recap-resultat-net');if(re){re.textContent=fmt(mg-tv);re.style.color=(mg-tv)>=0?'var(--gm)':'#e55';}toast('✅ Paye de '+ag+' enregistrée');try{afficherDashboard();}catch(e){}};
   window.setPrime=function(ag,mo,val){var p=JSON.parse(localStorage.getItem('aa_prime_ex')||'{}');if(!p[mo])p[mo]={};p[mo][ag]=parseFloat(val)||0;localStorage.setItem('aa_prime_ex',JSON.stringify(p));try{afficherDashboard();}catch(e){}};
   const mois   = remplirMoisMandats('recap-mois');
   const ventes = loadVentes();
@@ -2067,7 +2191,7 @@ function afficherRecap() {
       const manqueM100=ag.obj_mandats?Math.max(0,ag.obj_mandats-nbM):0;
       const elig100=(ag.obj_ventes?nb>=ag.obj_ventes:true)&&(ag.obj_mandats?nbM>=ag.obj_mandats:true);
       return '<div style="background:var(--w);border-top:3px solid '+(ok?'var(--v)':'var(--b)')+';padding:.9rem 1rem;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:.6rem">'
-        +'<div style="font-family:Libre Baskerville,serif;font-size:.85rem;font-weight:700;margin-bottom:.65rem;padding-bottom:.4rem;border-bottom:1px solid var(--b)">👤 '+a+(ok?' <span style=\"font-size:.55rem;color:var(--v)\">✅</span>':'')+'</div>'+(rangA?'<div style="text-align:right;font-size:.72rem;font-weight:600;color:var(--v);margin:-.2rem 0 .4rem">🏅 '+rangAOrd+' / 8 vendeurs</div>':'')
+        +'<div style="font-family:Libre Baskerville,serif;font-size:.85rem;font-weight:700;margin-bottom:.65rem;padding-bottom:.4rem;border-bottom:1px solid var(--b)">👤 '+a+(ok?' <span style=\"font-size:.55rem;color:var(--v)\">✅</span>':'')+'</div>'+(rangA?'<div style="text-align:right;font-size:.72rem;font-weight:600;color:var(--v);margin:-.2rem 0 .4rem">🏅 '+rangAOrd+' / '+agentsDuMois(mois).length+' vendeurs</div>':'')
         +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:.3rem .8rem;margin-bottom:.6rem">'
         +'<div><div style="font-size:.5rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gm)">Ventes signées</div><div style="font-family:IBM Plex Mono,monospace;font-size:1.15rem;font-weight:700;color:'+(ok?'var(--v)':'var(--n)')+'">'+nb+'<span style="font-size:.65rem;color:var(--gm)"> / '+ag.obj_ventes+'</span></div><div style="height:4px;background:var(--gc);border-radius:2px;margin-top:.2rem"><div style="width:'+pctV+'%;height:100%;background:'+(ok?'var(--v)':'var(--a)')+'"></div></div></div>'
         +'<div><div style="font-size:.5rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gm)">Mandats</div><div style="font-family:IBM Plex Mono,monospace;font-size:1.15rem;font-weight:700;color:'+(pctM>=100?'var(--v)':'var(--n)')+'">'+nbM+'<span style="font-size:.65rem;color:var(--gm)"> / '+ag.obj_mandats+'</span></div><div style="height:4px;background:var(--gc);border-radius:2px;margin-top:.2rem"><div style="width:'+pctM+'%;height:100%;background:'+(pctM>=100?'var(--v)':'var(--ad)')+'"></div></div></div>'
@@ -2112,17 +2236,17 @@ function afficherRecap() {
         +(CURRENT_USER==='Julien'?'<div><div style="font-size:.48rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gm)">Résultat société</div><div style="font-family:IBM Plex Mono,monospace;font-size:.88rem;font-weight:700;color:var(--n)">'+fmt(agRs)+'</div></div>':'')
         +'<div><div style="font-size:.48rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gm)">OPTEVEN 48</div><div style="font-family:IBM Plex Mono,monospace;font-size:.88rem;font-weight:700;color:var(--ad)">'+agOpt+'</div></div>'
         +'</div>'
-        +agents.map(a=>buildAgentCard(a)).join('')
+        +agents.filter(a=>agentsDuMois(mois).includes(a)).map(a=>buildAgentCard(a)).join('')
         +'</div>';
     }
     const agencesCols='<div style="display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:1.2rem">'
       +Object.entries(AGENCES).map(([nom,agents])=>buildAgenceSection(nom,agents)).join('')
       +'</div>';
 
-    const livrRows = allLiv.map(v => {const b=v.comm_vendeur||0;const cDisp=(getUnlock40(v.agent,mois)&&!v.via_prospectrice&&v.type==='classique'&&v.mois===mois?Math.max(b,(v.marge_nette_ht||0)*.40):b)+(v.prime_rapidite||0);return '<tr><td>'+(v.date_livraison||v.date_vente||'')+'</td><td>'+(v.vehicule||'')+(v.prime_opteven>0?((v.mois_opteven||v.mois_livraison||v.mois)===v.mois?' <span style="font-size:.6rem;color:#2a9;font-weight:700">OPTEVEN 100€</span>':' <span style="font-size:.6rem;color:#e67e22;font-weight:700">OPTEVEN 150€</span>'):'')+'</td><td>'+(v.client||'')+'</td><td>'+(v.agent||'')+'</td><td>'+fmt(v.marge_nette_ht||0)+'</td><td>'+fmt(cDisp)+(v.prime_rapidite>0?' <span style="color:#f59e0b;font-size:10px;font-weight:700">⚡+30€</span>':'')+'</td></tr>';}).join('');
+    const livrRows = allLiv.map(v => {const b=v.comm_vendeur||0;const cDisp=b;return '<tr><td>'+(v.date_livraison||v.date_vente||'')+'</td><td>'+(v.vehicule||'')+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</td><td>'+(v.client||'')+'</td><td>'+(v.agent||'')+'</td><td>'+fmt(v.marge_nette_ht||0)+'</td><td>'+fmt(cDisp)+(v.prime_rapidite>0?' <span style="color:#f59e0b;font-size:10px;font-weight:700">⚡+30€</span>':'')+'</td></tr>';}).join('');
     const livrManagerHtml = allLiv.length ? '<table class="vt"><thead><tr><th>Livraison</th><th>Véhicule</th><th>Client</th><th>Agent</th><th>Marge HT</th><th>Commission</th></tr></thead><tbody>'+livrRows+'</tbody></table>' : '<div style="color:var(--gm);font-size:.75rem;font-family:IBM Plex Mono,monospace;padding:.5rem 0">Aucune livraison ce mois.</div>';
 
-    const venteRows = allV.map(v => '<tr><td>'+(v.date_vente||'')+'</td><td>'+(v.vehicule||'')+(v.prime_opteven>0?((v.mois_opteven||v.mois_livraison||v.mois)===v.mois?' <span style="font-size:.6rem;color:#2a9;font-weight:700">OPTEVEN 100€</span>':' <span style="font-size:.6rem;color:#e67e22;font-weight:700">OPTEVEN 150€</span>'):'')+'</td><td>'+(v.client||'')+'</td><td>'+(v.agent||'')+'</td><td>'+(v.type||'')+'</td><td><span class="tag" style="background:'+(v.livraison_statut==='Livrée'?'#d1fae5':'#fff3e0')+';color:'+(v.livraison_statut==='Livrée'?'#065f46':'#b45309')+'">'+( v.livraison_statut||'')+'</span></td></tr>').join('');
+    const venteRows = allV.map(v => '<tr><td>'+(v.date_vente||'')+'</td><td>'+(v.vehicule||'')+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</td><td>'+(v.client||'')+'</td><td>'+(v.agent||'')+'</td><td>'+(v.type||'')+'</td><td><span class="tag" style="background:'+(v.livraison_statut==='Livrée'?'#d1fae5':'#fff3e0')+';color:'+(v.livraison_statut==='Livrée'?'#065f46':'#b45309')+'">'+( v.livraison_statut||'')+'</span></td></tr>').join('');
     const tableHtml = allV.length ? '<table class="vt"><thead><tr><th>Date</th><th>Véhicule</th><th>Client</th><th>Agent</th><th>Type</th><th>Statut</th></tr></thead><tbody>'+venteRows+'</tbody></table>' : '<div style="color:var(--gm);font-size:.75rem;font-family:IBM Plex Mono,monospace;padding:.5rem 0">Aucune vente ce mois.</div>';
 
     // Stats personnelles si manager est aussi agent
@@ -2203,7 +2327,7 @@ function afficherRecap() {
     ? '<div style="text-align:center;padding:1.5rem;color:var(--gm);font-family:IBM Plex Mono,monospace;font-size:.76rem">Aucune vente ce mois.</div>'
     : '<table class="vt"><thead><tr><th>Véhicule</th><th style="text-align:right">Marge HT</th><th style="text-align:right">Livraison</th><th></th></tr></thead><tbody>'
       + vm.map(v => '<tr>'
-          + '<td><div style="font-weight:500">'+v.vehicule+(v.prime_opteven>0?((v.mois_opteven||v.mois_livraison||v.mois)===v.mois?' <span style="font-size:.6rem;color:#2a9;font-weight:700">OPTEVEN 100€</span>':' <span style="font-size:.6rem;color:#e67e22;font-weight:700">OPTEVEN 150€</span>'):'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+'</div></td>'
+          + '<td><div style="font-weight:500">'+v.vehicule+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+'</div></td>'
           + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;color:var(--v)">'+fmt(v.marge_nette_ht)+'</td>'
           + '<td style="text-align:right"><span class="tag '+(v.livraison_statut==='Livrée'?'tgl':'tga')+'">'+v.livraison_statut+'</span></td>'
           + '<td style="white-space:nowrap">'
@@ -2216,9 +2340,9 @@ function afficherRecap() {
     ? '<div style="text-align:center;padding:1rem;color:var(--gm);font-family:IBM Plex Mono,monospace;font-size:.76rem">Aucune livraison ce mois.</div>'
     : '<table class="vt"><thead><tr><th>Véhicule</th><th style="text-align:right">Marge HT</th><th style="text-align:right">Commission</th><th style="text-align:right">Livrée le</th></tr></thead><tbody>'
       + vl.map(v => '<tr>'
-          + '<td><div style="font-weight:500">'+v.vehicule+(v.prime_opteven>0?((v.mois_opteven||v.mois_livraison||v.mois)===v.mois?' <span style="font-size:.6rem;color:#2a9;font-weight:700">OPTEVEN 100€</span>':' <span style="font-size:.6rem;color:#e67e22;font-weight:700">OPTEVEN 150€</span>'):'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+' · vendu le '+fmtDate(v.date)+'</div></td>'
+          + '<td><div style="font-weight:500">'+v.vehicule+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+' · vendu le '+fmtDate(v.date)+'</div></td>'
           + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;color:var(--v)">'+fmt(v.marge_nette_ht)+'</td>'
-          + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;font-weight:600;color:var(--v)">'+fmt((typeof at40!=='undefined'&&at40&&!v.via_prospectrice&&v.type==='classique'&&v.mois===mois?(v.comm_vendeur||0):(v.comm_vendeur||0))+(v.prime_rapidite||0))+(v.prime_rapidite>0?' <span style="color:#f59e0b;font-size:10px;font-weight:700">⚡+30€</span>':'')+'</td>'
+          + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;font-weight:600;color:var(--v)">'+fmt(v.comm_vendeur||0)+(v.prime_rapidite>0?' <span style="color:#f59e0b;font-size:10px;font-weight:700">⚡+30€</span>':'')+'</td>'
           + '<td style="font-family:IBM Plex Mono,monospace;font-size:.68rem;text-align:right;color:var(--v)">✅ '+fmtDate(v.date_livraison)+'</td>'
           + '</tr>').join('')
       + '</tbody></table>';
@@ -2251,7 +2375,7 @@ function afficherRecap() {
     + '<div style="background:var(--w);border:1px solid var(--b);padding:.7rem .9rem;margin-bottom:.5rem">'
     + '<table class="vt"><thead><tr><th>Véhicule</th><th>Vendu par</th><th style="text-align:right">Marge HT</th><th style="text-align:right">Ta commission (20%)</th><th style="text-align:right">Livrée le</th></tr></thead><tbody>'
     + vlCroise.map(v => '<tr>'
-        + '<td><div style="font-weight:500;font-size:.76rem">'+v.vehicule+(v.prime_opteven>0?((v.mois_opteven||v.mois_livraison||v.mois)===v.mois?' <span style="font-size:.6rem;color:#2a9;font-weight:700">OPTEVEN 100€</span>':' <span style="font-size:.6rem;color:#e67e22;font-weight:700">OPTEVEN 150€</span>'):'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+'</div></td>'
+        + '<td><div style="font-weight:500;font-size:.76rem">'+v.vehicule+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+'</div></td>'
         + '<td style="font-family:IBM Plex Mono,monospace;font-size:.7rem;color:var(--gm)">'+v.agent+'</td>'
         + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;color:var(--v)">'+fmt(v.marge_nette_ht)+'</td>'
         + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;font-weight:700;color:var(--ad)">'+fmt(v.comm_mandant)+'</td>'
@@ -2538,7 +2662,8 @@ function afficherDashboard() {
   const tabsEl = document.getElementById('ag-tabs');
   if (tabsEl) {
     tabsEl.innerHTML = '';
-    AGENTS.forEach(a => {
+    if (!agentsDuMois(mois).includes(curAgentTab)) curAgentTab = agentsDuMois(mois)[0];
+    agentsDuMois(mois).forEach(a => {
       const nb2 = vm.filter(v => v.agent===a).length;
       const btn = document.createElement('button');
       btn.className = 'atb' + (a === curAgentTab ? ' on' : '');
@@ -2559,6 +2684,7 @@ function afficherAgent(vm, agent, params) {
   const zone = document.getElementById('ag-zone2');
   if (!zone) return;
   const moisSel    = document.getElementById('dash-mois')?.value || getMois(new Date().toISOString().slice(0,10));
+  const P = calculerPaye(agent, moisSel);
   const p = getObjForMonth(agent, moisSel);
   const tousMandats= loadMandats().filter(m => m.mois === moisSel && m.agent === agent);
 
@@ -2578,7 +2704,7 @@ function afficherAgent(vm, agent, params) {
     if (!at40 || v.via_prospectrice || v.type !== 'classique') return s+(v.comm_vendeur||0);
     return s+(v.comm_vendeur||0);
   }, 0);
-  const commM    = mandatsCroises.reduce((s,v) => s+(v.comm_mandant||0), 0);
+  const commM    = P.commM;
   const avisGain = ventesLivr.reduce((s,v) => {
     const acq  = v.avis_acquereur || v.avis_google || 'attente';
     const mand = v.avis_mandant   || 'attente';
@@ -2588,10 +2714,10 @@ function afficherAgent(vm, agent, params) {
   const excep      = ventesLivr.reduce((s,v) => s+(v.prime_excep||0), 0);
   const _gOpt       = (params||{})._global||{};
   const ventesOpteven = allV.filter(v=>v.agent===agent&&(v.mois_opteven||v.mois_livraison||v.mois)===moisSel&&(v.prime_opteven||0)>0);
-  const nbOpt      = ventesOpteven.length;
+  const nbOpt      = P.nbOpt;
   const nbOptVendu = ventes.filter(v=>(v.prime_opteven||0)>0).length;
   const rateOpt    = nbOpt>=(_gOpt.palier_opteven||4)?(_gOpt.comm_opteven_haut||150):(_gOpt.comm_opteven_bas||100);
-  const opteven    = moisSel>='2026-07' ? nbOpt*rateOpt : ventesLivr.reduce((s,v)=>s+(v.prime_opteven||0),0);
+  const opteven    = P.opteven;
   const avisAtt  = ventesLivr.filter(v => {
     const acq  = v.avis_acquereur || v.avis_google || 'attente';
     const mand = v.avis_mandant   || 'attente';
@@ -2599,14 +2725,14 @@ function afficherAgent(vm, agent, params) {
   }).length;
   const obj_v = p.obj_ventes||10;
   const obj_m = p.obj_mandats||8;
-  const primeOv  = nb>=obj_v?(p.prime_obj_ventes||250):0;
-  const primeOm  = nbM>=obj_m?(p.prime_obj_mandats||150):0;
-  const bonus    = nb>obj_v?((nb-obj_v)*(p.bonus_dep||100)):0;
-  const primePal = palier(marge);
-  const trimData = calcPrimeTrim(agent, moisSel);
-  const isBest   = calcPrimeBestAgent(agent, moisSel);
-  const primeBest= isBest ? 150 : 0;
-  const total    = comm+commM+avisGain+primeRapid+excep+opteven+primePal+primeOv+primeOm+bonus+trimData.prime+primeBest;
+  const primeOv  = P.primeOv;
+  const primeOm  = P.primeOm;
+  const bonus    = P.bonus;
+  const primePal = P.primePal;
+  const trimData = P.trimData;
+  const isBest   = P.best > 0;
+  const primeBest= P.best;
+  const total    = P.total;
   const pctV     = obj_v?Math.min(100,Math.round(nb/obj_v*100)):0;
   const pctMarg  = Math.min(100,Math.round(marge/30000*100));
   const pctMand  = obj_m?Math.min(100,Math.round(nbM/obj_m*100)):0;
@@ -2617,10 +2743,10 @@ function afficherAgent(vm, agent, params) {
     : '<table class="vt"><thead><tr><th>Date</th><th>Véhicule</th><th>Type</th><th style="text-align:right">Marge HT</th><th style="text-align:right">Commission</th><th style="text-align:right">Statut</th><th></th></tr></thead><tbody>'
       + ventes.map(v => '<tr>'
           + '<td style="font-family:IBM Plex Mono,monospace;font-size:.68rem;white-space:nowrap">'+fmtDate(v.date)+'</td>'
-          + '<td><div style="font-weight:500;font-size:.76rem">'+v.vehicule+(v.prime_opteven>0?((v.mois_opteven||v.mois_livraison||v.mois)===v.mois?' <span style="font-size:.6rem;color:#2a9;font-weight:700">OPTEVEN 100€</span>':' <span style="font-size:.6rem;color:#e67e22;font-weight:700">OPTEVEN 150€</span>'):'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+'</div></td>'
+          + '<td><div style="font-weight:500;font-size:.76rem">'+v.vehicule+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+'</div></td>'
           + '<td><span class="tag '+(v.type==='classique'?'tgc':v.type==='stock'?'tgs':'tgcr')+'">'+v.type+'</span></td>'
           + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;color:'+(v.marge_nette_ht>=0?'var(--v)':'var(--r)')+'">'+fmt(v.marge_nette_ht)+'</td>'
-          + '<td style="font-family:IBM Plex Mono,monospace;text-align:right">'+fmt((typeof at40!=='undefined'&&at40&&!v.via_prospectrice&&v.type==='classique'&&v.mois===moisSel?(v.comm_vendeur||0):(v.comm_vendeur||0))+(v.prime_rapidite||0))+(v.prime_rapidite>0?' <span style="color:#f59e0b;font-size:10px;font-weight:700">⚡+30€</span>':'')+'</td>'
+          + '<td style="font-family:IBM Plex Mono,monospace;text-align:right">'+fmt(v.comm_vendeur||0)+(v.prime_rapidite>0?' <span style="color:#f59e0b;font-size:10px;font-weight:700">⚡+30€</span>':'')+'</td>'
           + '<td style="text-align:right"><span class="tag '+(v.livraison_statut==='Livrée'?'tgl':'tga')+'">'+v.livraison_statut+'</span></td>'
           + '<td><button class="delbtn" onclick="supprimerVente('+v.id+')" title="Supprimer">✕</button></td>'
           + '</tr>').join('')
@@ -2631,10 +2757,10 @@ function afficherAgent(vm, agent, params) {
     : '<table class="vt"><thead><tr><th>Date vente</th><th>Véhicule</th><th>Type</th><th style="text-align:right">Marge HT</th><th style="text-align:right">Commission</th><th style="text-align:right">Livrée le</th></tr></thead><tbody>'
       + ventesLivr.map(v => '<tr>'
           + '<td style="font-family:IBM Plex Mono,monospace;font-size:.68rem;white-space:nowrap">'+fmtDate(v.date)+'</td>'
-          + '<td><div style="font-weight:500;font-size:.76rem">'+v.vehicule+(v.prime_opteven>0?((v.mois_opteven||v.mois_livraison||v.mois)===v.mois?' <span style="font-size:.6rem;color:#2a9;font-weight:700">OPTEVEN 100€</span>':' <span style="font-size:.6rem;color:#e67e22;font-weight:700">OPTEVEN 150€</span>'):'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+'</div></td>'
+          + '<td><div style="font-weight:500;font-size:.76rem">'+v.vehicule+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+'</div></td>'
           + '<td><span class="tag '+(v.type==='classique'?'tgc':v.type==='stock'?'tgs':'tgcr')+'">'+v.type+'</span></td>'
           + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;color:'+(v.marge_nette_ht>=0?'var(--v)':'var(--r)')+'">'+fmt(v.marge_nette_ht)+'</td>'
-          + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;font-weight:600;color:var(--v)">'+fmt((typeof at40!=='undefined'&&at40&&!v.via_prospectrice&&v.type==='classique'&&v.mois===moisSel?(v.comm_vendeur||0):(v.comm_vendeur||0))+(v.prime_rapidite||0))+(v.prime_rapidite>0?' <span style="color:#f59e0b;font-size:10px;font-weight:700">⚡+30€</span>':'')+'</td>'
+          + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;font-weight:600;color:var(--v)">'+fmt(v.comm_vendeur||0)+(v.prime_rapidite>0?' <span style="color:#f59e0b;font-size:10px;font-weight:700">⚡+30€</span>':'')+'</td>'
           + '<td style="font-family:IBM Plex Mono,monospace;font-size:.68rem;text-align:right;color:var(--v)">✅ '+fmtDate(v.date_livraison)+'</td>'
           + '</tr>').join('')
       + '</tbody></table>';
@@ -2665,28 +2791,17 @@ function afficherAgent(vm, agent, params) {
     + '<div>'
     + '<div class="stl" style="margin-bottom:.65rem">Paye ce mois</div>'
     + '<div style="background:var(--bg);padding:.85rem .95rem;border:1px solid var(--b)">'
-    + '<div class="pr"><span style="color:var(--gm)">Commission vendeur</span><span style="font-family:IBM Plex Mono,monospace">'+fmt(comm)+'</span></div>'
-    + (primeRapid>0?'<div class="pr"><span style="color:var(--gm)">Prime rapidité</span><span style="font-family:IBM Plex Mono,monospace">'+fmt(primeRapid)+'</span></div>':'')
-    + (commM>0?'<div class="pr"><span style="color:var(--gm)">Commission mandant</span><span style="font-family:IBM Plex Mono,monospace;color:var(--ad)">'+fmt(commM)+'</span></div>':'')
-    + '<div class="pr"><span style="color:var(--gm)">Primes avis Google'+(avisAtt?' ('+avisAtt+' att.)':'')+'</span><span style="font-family:IBM Plex Mono,monospace">'+fmt(avisGain)+'</span></div>'
-    + '<div class="pr"><span style="color:var(--gm)">Prime palier marge HT '+(primePal>0?'✅':'⏳')+'</span><span style="font-family:IBM Plex Mono,monospace;color:'+(primePal>0?'var(--v)':'var(--gm)')+'">'+fmt(primePal)+'</span></div>'
-    + '<div class="pr"><span style="color:var(--gm)">Primes exceptionnelles</span><span style="font-family:IBM Plex Mono,monospace">'+fmt(excep)+'</span></div>'
-    + (nbOptVendu>0?'<div class="pr"><span style="color:var(--gm)">Contrats OPTEVEN vendus</span><span style="font-family:IBM Plex Mono,monospace;color:var(--ad)">'+nbOptVendu+' contrat'+(nbOptVendu>1?'s':'')+' </span></div>':'')
-    + (opteven>0?'<div class="pr"><span style="color:var(--gm)">Contrats OPTEVEN livr\u00e9s</span><span style="font-family:IBM Plex Mono,monospace">'+fmt(opteven)+'<span style="font-size:.78em;color:var(--gm)"> ('+nbOpt+' contrat'+(nbOpt>1?'s':'')+')</span></span></div>':'')
-    + '<div class="pr"><span style="color:var(--gm)">Prime obj. ventes '+(nb>=obj_v?'✅':'⏳')+'</span><span style="font-family:IBM Plex Mono,monospace;color:'+(primeOv>0?'var(--v)':'var(--gm)')+'">'+fmt(primeOv)+'</span></div>'
-    + '<div class="pr"><span style="color:var(--gm)">Prime obj. mandats '+(nbM>=obj_m?'✅':'⏳')+'</span><span style="font-family:IBM Plex Mono,monospace;color:'+(primeOm>0?'var(--v)':'var(--gm)')+'">'+fmt(primeOm)+'</span></div>'
-    + '<div class="pr"><span style="color:var(--gm)">Bonus dépassement</span><span style="font-family:IBM Plex Mono,monospace;color:'+(bonus>0?'var(--v)':'var(--gm)')+'">'+fmt(bonus)+'</span></div>'
-    + '<div class="pr"><span style="color:var(--gm)">Prime trimestrielle '+(trimData.prime>0?'✅':'⏳')+'</span><span style="font-family:IBM Plex Mono,monospace;color:'+(trimData.prime>0?'var(--v)':'var(--gm)')+'">'+fmt(trimData.prime)+'</span></div>'
-    + (isBest?'<div class="pr"><span style="color:var(--gm)">🏆 Meilleur agent</span><span style="font-family:IBM Plex Mono,monospace;color:var(--v)">'+fmt(150)+'</span></div>':'')
+    + P.lignes.filter(l=>Math.abs(l.montant)>0.001).map(l=>'<div class="pr"><span style="color:var(--gm)">'+l.icone+' '+l.label+(l.detail?' <span style="font-size:.85em;color:#999">('+l.detail+')</span>':'')+'</span><span style="font-family:IBM Plex Mono,monospace">'+fmt(l.montant)+'</span></div>').join('')
+    + '<div class="pr" style="font-weight:700"><span>Total calculé</span><span style="font-family:IBM Plex Mono,monospace">'+fmt(P.total)+'</span></div>'
+    + (P.verse!==null&&Math.abs(P.ajustement)>0.005?'<div class="pr"><span style="color:#b45309">Ajustement (versé fixé à '+fmt(P.verse)+')</span><span style="font-family:IBM Plex Mono,monospace;color:#b45309">'+(P.ajustement>0?'+':'')+fmt(P.ajustement)+'</span></div>':'')
     + '</div>'
-    + (trimData.manquant>0?'<div style="background:#fff8e8;border:1px solid var(--a);padding:.65rem .85rem;margin-top:.5rem;font-family:IBM Plex Mono,monospace;font-size:.62rem;color:#7a5a1a">'
-      + '📊 <strong>Prime trimestrielle :</strong> '+fmt(trimData.marge)+' sur 3 mois — il manque '+fmt(trimData.manquant)+' pour atteindre le palier '+fmt(trimData.prochainPalier)+' €'
-      + '</div>':'')
-    + '<div class="ptot"><span>💰 TOTAL À VERSER</span><span>'+fmt(total)+'</span></div>'
+    + (P.trimData.primeAcquise>0&&!finDeTrimestre(moisSel)?'<div style="background:#fff8e8;border:1px solid var(--a);padding:.65rem .85rem;margin-top:.5rem;font-size:.7rem;color:#7a5a1a">📊 Prime trimestrielle de '+fmt(P.trimData.primeAcquise)+' atteinte : versée le dernier mois du trimestre.</div>':'')
+    + (P.trimData.manquant>0?'<div style="background:#fff8e8;border:1px solid var(--a);padding:.65rem .85rem;margin-top:.5rem;font-size:.7rem;color:#7a5a1a">📊 Trimestre : '+fmt(P.trimData.marge)+' de marge, il manque '+fmt(P.trimData.manquant)+' pour le palier de '+fmt(P.trimData.prochainPalier)+'</div>':'')
+    + '<div class="ptot"><span>💰 À VERSER</span><span>'+fmt(P.aVerser)+'</span></div>'
     + '<div style="text-align:right;padding:.25rem .3rem .05rem">'
     + '<button onclick="imprimerFiche(\''+agent+'\')" style="background:none;border:1px solid #555;color:#888;font-size:.75rem;padding:.28rem .8rem;border-radius:4px;cursor:pointer;letter-spacing:.03em">&#128424;&#65039; Imprimer la fiche</button>'
     + '</div>'
-    '</div></div>'
+    + '</div></div>'
     + '<div class="stl" style="margin-top:1.1rem;margin-bottom:.65rem">🚚 Livraisons de '+agent+' en '+lblMois(moisSel)+' ('+ventesLivr.length+')</div>'
     + livrHtml
     + '<div class="stl" style="margin-top:1.1rem;margin-bottom:.65rem">Ventes signées par '+agent+' ce mois ('+ventes.length+')</div>'
@@ -2803,7 +2918,7 @@ function afficherParams() {
     + '<input type="month" id="param-mois" value="'+selMois+'" style="font-family:IBM Plex Mono,monospace;font-size:.85rem;padding:.3rem .5rem;border:1px solid var(--b);background:var(--w);color:var(--n);cursor:pointer" onchange="sauvegarderParams();afficherParams();">'
     + '<span style="font-size:.68rem;color:var(--gm);font-family:IBM Plex Mono,monospace">← Choisir le mois pour voir/modifier ses objectifs</span>'
     + '</div>'
-    + AGENTS.map(a => {
+    + AGENTS.filter(a => estActif(a, selMois)).map(a => {
         const monthly = p._monthly_obj;
         const ag = (monthly && monthly[selMois] && monthly[selMois][a])
           ? monthly[selMois][a]
@@ -2881,82 +2996,88 @@ function sauvegarderParams() {
 
 
 // ═══ IMPRESSION FICHE AGENT
-function imprimerFiche(agent) {
-  var d = window._payData && window._payData[agent];
-  if (!d) { alert('Ouvrez d\'abord l\'onglet de cet agent'); return; }
-  var _prImp=JSON.parse(localStorage.getItem('aa_paye_reel')||'{}');var _prMois=d.moisSel;if(_prImp[_prMois]&&_prImp[_prMois][agent]!==undefined)d=Object.assign({},d,{total:_prImp[_prMois][agent]});
-  var mn = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
-  var mp = d.moisSel.split('-');
-  var ml = mn[parseInt(mp[1])-1]+' '+mp[0];
-  var fm = function(v){ return (Math.round((v||0)*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'; };
-  var fd = function(s){ if(!s)return '—'; var p=s.split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:'—'; };
-  var lines=[
-    {l:'Commission vendeur ('+d.nb+' livraison'+(d.nb>1?'s':'')+')', v:(d.comm||0)+(d.commM||0)},
-    {l:'Contrats OPTEVEN ('+d.nbOpt+' livré'+(d.nbOpt>1?'s':'')+')', v:d.opteven, hide:!d.opteven&&!d.nbOptVendu},
-    {l:'Primes avis Google'+(d.avisAtt>0?' ('+d.avisAtt+' att.)':''), v:d.avisGain},
-    {l:'Prime rapidité', v:d.primeRapid, hide:!d.primeRapid},
-    {l:'Prime palier marge HT', v:d.primePal},
-    {l:'Primes exceptionnelles', v:d.excep},
-    {l:'Prime obj. ventes', v:d.primeOv},
-    {l:'Prime obj. mandats', v:d.primeOm},
-    {l:'Bonus dépassement', v:d.bonus},
-    {l:'Prime trimestrielle', v:d.trimData.prime},
-    {l:'Prime meilleur vendeur', v:d.primeBest, hide:!d.primeBest}
-  ];
-  var lHtml = lines.filter(function(x){return !x.hide;}).map(function(x){
-    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:.42rem 0;border-bottom:1px solid #2e2e3a">'
-      +'<span style="color:#aaa;font-size:.86rem">'+x.l+'</span>'
-      +'<span style="font-family:IBM Plex Mono,monospace;font-size:.86rem;color:'+(x.v>0?'#e8e8e8':'#555')+'">'+fm(x.v)+'</span>'
-      +'</div>';
-  }).join('');
-  var vHtml = d.ventes.map(function(v){
-    return '<tr style="border-bottom:1px solid #2a2a35">'
-      +'<td style="padding:.4rem .55rem;font-size:.73rem;color:#7ab;text-transform:uppercase;letter-spacing:.04em">'+v.type+'</td>'
-      +'<td style="padding:.4rem .55rem;font-size:.84rem">'+v.voiture+(v.hasOpt?' <span style="color:#2a9;font-weight:700;font-size:.7rem">OPTEVEN</span>':'')+'</td>'
-      +'<td style="padding:.4rem .55rem;font-family:IBM Plex Mono,monospace;font-size:.82rem;color:#aaa">'+fm(v.margeHT)+'</td>'
-      +'<td style="padding:.4rem .55rem;font-family:IBM Plex Mono,monospace;font-size:.83rem;color:#d4af37">'+fm(v.comm)+'<span style=\"margin-left:.35em;font-size:.7em;color:#aaa;font-weight:400\">'+(v.taux?Math.round(v.taux*100)+'%':'')+'</span></td>'
-      +'<td style="padding:.4rem .55rem;font-size:.8rem;color:#5c9">✅ '+fd(v.dateLivr)+'</td>'
-      +'</tr>';
-  }).join('');
-  var trimNote = (d.trimData.prime===0 && d.trimData.prochainPalier>0)
-    ? '<div style="background:#1c1c28;border-radius:5px;padding:.55rem .9rem;font-size:.78rem;color:#777;margin-bottom:.55rem">'
-      +'📊 Prime trimestrielle : '+fm(d.trimData.total||0)+' sur 3 mois — il manque '+fm(d.trimData.manquant)+' pour atteindre le palier '+fm(d.trimData.prochainPalier)
-      +'</div>' : '';
-  var pg = '<!DOCTYPE html><html><head><meta charset="utf-8">'
-    +'<title>Fiche '+agent+' – '+ml+'</title>'
-    +'<style>*{margin:0;padding:0;box-sizing:border-box}'
-    +'body{background:#18181c;color:#e2e2e2;font-family:Inter,system-ui,sans-serif;padding:2.2rem}'
-    +'@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'
-    +'table{border-collapse:collapse;width:100%}'
-    +'</style></head><body>'
-    +'<div style="max-width:680px;margin:0 auto">'
-    +'<div style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:.8rem;border-bottom:2px solid #b8860b;margin-bottom:1.3rem">'
-    +'<div><div style="font-size:1.25rem;font-weight:700;color:#b8860b;letter-spacing:.1em">ALPILLES AUTOMOBILE</div>'
-    +'<div style="font-size:.7rem;color:#555;letter-spacing:.07em;text-transform:uppercase;margin-top:.25rem">Bulletin de commission</div></div>'
-    +'<div style="text-align:right"><div style="font-size:.95rem;font-weight:600">'+agent+'</div>'
-    +'<div style="font-size:.82rem;color:#aaa">'+ml+'</div></div></div>'
-    +'<div style="font-size:.63rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#555;margin-bottom:.5rem">PAYE CE MOIS</div>'
-    +'<div style="background:#22222a;border-radius:7px;padding:.75rem 1rem;margin-bottom:.55rem">'+lHtml+'</div>'
-    +trimNote
-    +'<div style="background:#6b4e0a;border-radius:6px;padding:.65rem 1rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">'
-    +'<span style="font-weight:700;font-size:.9rem;letter-spacing:.04em">💲 TOTAL À VERSER</span>'
-    +'<span style="font-family:IBM Plex Mono,monospace;font-size:1.15rem;font-weight:700">'+fm(d.total)+'</span></div>'
-    +(d.ventes.length>0
-      ?'<div style="font-size:.63rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#555;margin-bottom:.5rem">🚗 LIVRAISONS DU MOIS ('+d.ventes.length+')</div>'
-      +'<table><thead><tr style="background:#22222a">'
-      +'<th style="padding:.42rem .55rem;text-align:left;font-size:.63rem;color:#555;font-weight:600;letter-spacing:.07em">TYPE</th>'
-      +'<th style="padding:.42rem .55rem;text-align:left;font-size:.63rem;color:#555;font-weight:600;letter-spacing:.07em">VÉHICULE</th>'
-      +'<th style="padding:.42rem .55rem;text-align:left;font-size:.63rem;color:#555;font-weight:600;letter-spacing:.07em">MARGE HT</th>'
-      +'<th style="padding:.42rem .55rem;text-align:left;font-size:.63rem;color:#555;font-weight:600;letter-spacing:.07em">COMMISSION</th>'
-      +'<th style="padding:.42rem .55rem;text-align:left;font-size:.63rem;color:#555;font-weight:600;letter-spacing:.07em">LIVRÉE LE</th>'
-      +'</tr></thead><tbody>'+vHtml+'</tbody></table>'
-      :'')
-    +'<div style="margin-top:1.4rem;font-size:.7rem;color:#3a3a4a;border-top:1px solid #252530;padding-top:.65rem;text-align:right">'
-    +'Généré le '+new Date().toLocaleDateString('fr-FR')+' — Alpilles Automobile</div>'
-    +'</div><scr'+'ipt>window.onload=function(){window.print();}<\/scr'+'ipt></html>';
-  var w = window.open('','_blank','width=780,height=950');
+// ═══ BULLETIN DE PAYE IMPRIMABLE — version simple
+function imprimerFiche(agent, moisForce) {
+  const mois = moisForce || (window._payData && window._payData[agent] && window._payData[agent].moisSel)
+            || document.getElementById('dash-mois')?.value || moisCourant();
+  const P = calculerPaye(agent, mois);
+  const fm = v => (Math.round((v || 0) * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const fd = s => { if (!s) return '—'; const q = s.split('-'); return q.length === 3 ? q[2] + '/' + q[1] + '/' + q[0] : '—'; };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+  // ── Contrôles automatiques : le bulletin refuse de s'imprimer faux
+  const erreurs = [];
+  const sommeVoitures = r2(P.voitures.reduce((s, v) => s + v.comm, 0));
+  if (Math.abs(sommeVoitures - P.comm) > 0.01) erreurs.push('Le total des voitures (' + fm(sommeVoitures) + ') ne correspond pas à la ligne commission (' + fm(P.comm) + ').');
+  const sommeRapid = P.voitures.reduce((s, v) => s + v.rapid, 0);
+  if (Math.abs(sommeRapid - P.rapid) > 0.01) erreurs.push('Primes rapidité incohérentes.');
+  const sommeLignes = r2(P.lignes.reduce((s, l) => s + l.montant, 0));
+  if (Math.abs(sommeLignes - P.total) > 0.01) erreurs.push('La somme des lignes ne fait pas le total.');
+  if (Math.abs(r2(P.total + P.ajustement) - P.aVerser) > 0.01) erreurs.push('Le montant à verser ne correspond pas au total + ajustement.');
+  if (erreurs.length) { alert('⚠️ Bulletin bloqué — erreur de calcul :\n\n' + erreurs.join('\n') + '\n\nNe pas payer avant correction.'); console.error('Bulletin', agent, mois, erreurs, P); return; }
+
+  const ml = lblMois(mois);
+  const lignes = P.lignes.filter(l => Math.abs(l.montant) > 0.001);
+  const ligneHtml = (icone, label, detail, montant, fort) =>
+    '<tr><td class="ic">' + icone + '</td><td><div class="lb">' + label + '</div>' + (detail ? '<div class="dt">' + detail + '</div>' : '') + '</td>'
+    + '<td class="mt' + (fort ? ' fort' : '') + '">' + (montant > 0 && !fort ? '+ ' : '') + fm(montant) + '</td></tr>';
+
+  let corps = lignes.map(l => ligneHtml(l.icone, l.label, l.detail, l.montant)).join('');
+  if (!lignes.length) corps = '<tr><td colspan="3" class="vide">Rien à verser ce mois-ci.</td></tr>';
+  corps += '<tr class="tot"><td></td><td>TOTAL</td><td class="mt">' + fm(P.total) + '</td></tr>';
+  if (P.verse !== null && Math.abs(P.ajustement) > 0.005) {
+    corps += ligneHtml(P.ajustement > 0 ? '➕' : '➖', 'Ajustement décidé avec Julien', 'Montant versé fixé à ' + fm(P.verse), P.ajustement);
+  }
+
+  const voituresHtml = P.voitures.length ? (
+    '<h2>🚗 Tes voitures livrées en ' + ml + '</h2>'
+    + '<table class="det"><thead><tr><th>Voiture</th><th>Livrée le</th><th class="r">Marge HT</th><th class="r">Ton %</th><th class="r">Ta commission</th><th class="r">Rapidité</th></tr></thead><tbody>'
+    + P.voitures.map(v => '<tr><td>' + esc(v.voiture) + (v.viaProsp ? ' <span class="tag">📞 prospectrice</span>' : '') + '</td><td>' + fd(v.dateLivr) + '</td><td class="r">' + fm(v.marge) + '</td><td class="r">' + v.taux + ' %</td><td class="r b">' + fm(v.comm) + '</td><td class="r">' + (v.rapid ? '+ ' + fm(v.rapid) : '—') + '</td></tr>').join('')
+    + '<tr class="sous"><td colspan="4">Total</td><td class="r b">' + fm(P.comm) + '</td><td class="r">' + (P.rapid ? '+ ' + fm(P.rapid) : '—') + '</td></tr>'
+    + '</tbody></table>'
+    + '<p class="aide">Ta commission = marge HT × ton %. Le % est 30 %, ou 40 % si la marge dépasse 1 000 € HT et que tu as atteint 80 % de tes objectifs.</p>'
+  ) : '';
+
+  const croisesHtml = P.croises.length ? (
+    '<h2>🤝 Mandats croisés (tu avais rentré le mandat)</h2><table class="det"><thead><tr><th>Voiture</th><th>Vendue par</th><th class="r">Marge HT</th><th class="r">Ta part</th></tr></thead><tbody>'
+    + P.croises.map(v => '<tr><td>' + esc(v.voiture) + '</td><td>' + esc(v.vendeur) + '</td><td class="r">' + fm(v.marge) + '</td><td class="r b">' + fm(v.comm) + '</td></tr>').join('')
+    + '</tbody></table>') : '';
+
+  const optHtml = P.contrats.length ? (
+    '<h2>🛡️ Tes contrats OPTEVEN signés en ' + ml + '</h2><table class="det"><thead><tr><th>Voiture</th><th>Client</th><th>Signé le</th><th class="r">Prime</th></tr></thead><tbody>'
+    + P.contrats.map(c => '<tr><td>' + esc(c.voiture) + '</td><td>' + esc(c.client) + '</td><td>' + fd(c.date) + '</td><td class="r b">' + fm(c.montant) + '</td></tr>').join('')
+    + '</tbody></table><p class="aide">100 € par contrat. Dès 4 contrats dans le mois, chaque contrat passe à 150 €.</p>') : '';
+
+  const trimInfo = (!finDeTrimestre(mois) && P.trimData.primeAcquise > 0)
+    ? '<p class="aide">📊 Prime trimestrielle de ' + fm(P.trimData.primeAcquise) + ' déjà atteinte : elle sera versée avec la paye du dernier mois du trimestre.</p>' : '';
+
+  const pg = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Paye ' + esc(agent) + ' – ' + ml + '</title><style>'
+    + '*{margin:0;padding:0;box-sizing:border-box}body{font-family:Inter,system-ui,-apple-system,sans-serif;color:#1a1a1a;background:#fff;padding:28px}'
+    + '.w{max-width:720px;margin:0 auto}.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #b8860b;padding-bottom:10px;margin-bottom:18px}'
+    + '.mq{font-size:20px;font-weight:800;color:#b8860b;letter-spacing:.06em}.st{font-size:11px;color:#777;text-transform:uppercase;letter-spacing:.08em;margin-top:3px}'
+    + '.qui{text-align:right;font-size:15px;font-weight:700}.qui div{font-size:13px;color:#666;font-weight:400}'
+    + '.big{background:#fff7e0;border:3px solid #b8860b;border-radius:14px;padding:18px 22px;text-align:center;margin-bottom:22px}'
+    + '.big .t{font-size:15px;color:#6b4e0a}.big .v{font-size:40px;font-weight:800;color:#1a1a1a;margin-top:4px}'
+    + 'h2{font-size:15px;margin:22px 0 8px}table{width:100%;border-collapse:collapse}'
+    + '.paye td{padding:9px 6px;border-bottom:1px solid #eee;vertical-align:top}.ic{width:34px;font-size:20px}.lb{font-size:15px;font-weight:600}.dt{font-size:12px;color:#777;margin-top:2px}'
+    + '.mt{text-align:right;white-space:nowrap;font-size:15px;font-family:ui-monospace,Menlo,monospace}.tot td{border-top:2px solid #1a1a1a;font-weight:800;font-size:16px}'
+    + '.det th{font-size:11px;text-transform:uppercase;color:#777;text-align:left;padding:6px;border-bottom:2px solid #ddd}.det td{padding:7px 6px;border-bottom:1px solid #eee;font-size:13px}'
+    + '.r{text-align:right;white-space:nowrap}.b{font-weight:700}.sous td{font-weight:700;border-top:2px solid #1a1a1a}.tag{font-size:10px;background:#e3f2fd;color:#0d47a1;padding:1px 5px;border-radius:3px}'
+    + '.aide{font-size:12px;color:#666;margin-top:6px}.vide{text-align:center;color:#777;padding:14px}.ok{margin-top:22px;font-size:11px;color:#2e7d32;border-top:1px solid #eee;padding-top:8px;display:flex;justify-content:space-between}'
+    + '.sig{display:flex;gap:30px;margin-top:26px}.sig div{flex:1;border-top:1px solid #999;padding-top:6px;font-size:12px;color:#666}'
+    + '@media print{body{padding:0}}</style></head><body><div class="w">'
+    + '<div class="hd"><div><div class="mq">ALPILLES AUTOMOBILE</div><div class="st">Bulletin de commission</div></div><div class="qui">' + esc(agent) + '<div>' + ml + '</div></div></div>'
+    + '<div class="big"><div class="t">💰 Tu vas recevoir</div><div class="v">' + fm(P.aVerser) + '</div></div>'
+    + '<h2>D\'où vient cet argent ?</h2><table class="paye">' + corps + '</table>'
+    + trimInfo + voituresHtml + croisesHtml + optHtml
+    + '<div class="sig"><div>Signature ' + esc(agent) + '</div><div>Visa Julien Aranda</div></div>'
+    + '<div class="ok"><span>✔ Bulletin vérifié automatiquement : chaque ligne s\'additionne au total.</span><span>Édité le ' + new Date().toLocaleDateString('fr-FR') + '</span></div>'
+    + '</div><scr' + 'ipt>window.onload=function(){window.print();}<\/scr' + 'ipt></body></html>';
+  const w = window.open('', '_blank', 'width=820,height=980');
   if (w) { w.document.write(pg); w.document.close(); }
+  return P;
 }
+
 
 // ═══ INIT
 // Pré-configurer le token GitHub (déjà intégré — pas besoin de le saisir)
@@ -3035,30 +3156,6 @@ setInterval(function() {
 }, 120000);
 </script>
 
-<script id="paye-btn-injector">
-(function(){
-  function injectPayeButtons(){
-    document.querySelectorAll('input[id^="paye-reel-"]').forEach(function(inp){
-      if(inp.dataset.btnAdded) return;
-      inp.dataset.btnAdded='1';
-      var btn=document.createElement('button');
-      btn.textContent='✓';
-      btn.style.cssText='margin-left:.35rem;padding:.15rem .55rem;background:#16a34a;border:none;border-radius:4px;color:#fff;font-weight:700;cursor:pointer;font-size:.85rem;line-height:1;vertical-align:middle';
-      btn.onclick=function(){
-        var agent=inp.id.replace('paye-reel-','');
-        var mois=document.getElementById('dash-mois')?document.getElementById('dash-mois').value:'';
-        if(!mois){var sel=document.querySelector('select[id*="mois"],select[name*="mois"]');mois=sel?sel.value:'';}
-        savePayeReel(agent,mois,parseFloat(inp.value)||0);
-        btn.textContent='✅';btn.style.background='#15803d';
-        setTimeout(function(){btn.textContent='✓';btn.style.background='#16a34a';},2000);
-      };
-      inp.parentNode.insertBefore(btn,inp.nextSibling);
-    });
-  }
-  var obs=new MutationObserver(injectPayeButtons);
-  obs.observe(document.body,{childList:true,subtree:true});
-  injectPayeButtons();
-})();
-</script>
+
 </body>
 </html>
