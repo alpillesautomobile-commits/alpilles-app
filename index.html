@@ -301,8 +301,8 @@ var CLE_GITHUB = ['ghp_JJL', 'JoWlmIF', 'hUNbGA6Q', '6Y2r6IVE', 'hMCJ1JUMPd'].jo
         <tr id="row-opteven-date" style="display:none"><td class="tdl" style="color:var(--v)">Date souscription OPTEVEN</td><td><input class="ni" type="date" id="date_opteven" onchange="calcFiche()"></td></tr>
         <tr id="row-opteven-num" style="display:none"><td class="tdl" style="color:var(--v)">N° contrat OPTEVEN</td><td><input class="ni" type="text" id="num_contrat_opteven" placeholder="Ex: 819000798"></td></tr>
         <tr class="ct2"><td id="total-lbl">Commission sur cette vente</td><td class="cmp" id="r-total">—</td></tr>
-        <tr id="row-rapidite" style="display:none"><td class="tdl" style="color:var(--v)">⚡ Prime rapidité : 30 € en plus, payés à part sur le bulletin du mois</td><td class="cmp pos" id="r-rapidite">à part</td></tr>
-        <tr><td colspan="2" style="font-size:.68rem;color:var(--gm);padding-top:.4rem">Les primes (rapidité, OPTEVEN, exceptionnelle, avis Google, objectifs) ne sont pas dans ce montant : elles sont payées à part et détaillées sur le bulletin de fin de mois.</td></tr>
+        <tr id="row-rapidite" style="display:none"><td class="tdl" style="color:var(--v)">⚡ Prime rapidité (vendue en 15 jours ou moins)</td><td class="cmp pos" id="r-rapidite">+30,00 €</td></tr>
+        <tr><td colspan="2"><div id="motiv-box" style="display:none;margin-top:.5rem;background:linear-gradient(135deg,#fff8e8,#fff3d0);border:2px solid var(--a);padding:.7rem .9rem;border-radius:4px"></div></td></tr>
       </tbody></table>
     </div>
 
@@ -716,9 +716,21 @@ async function ghWrite(data, sha, retries) {
       body: JSON.stringify({ message: 'sync: ' + (CURRENT_USER || 'app'), content: content, sha: sha })
     }
   );
-  if (r.status === 409 && retries > 0) {
+  if ((r.status === 409 || r.status === 422) && retries > 0) {
+    // Quelqu'un a écrit entre-temps : on refusionne avec SA version (rien n'est perdu), puis on réessaie.
     const fresh = await ghRead();
-    return ghWrite(data, fresh.sha, retries - 1);
+    const fd = fresh.data || {};
+    const delV = new Set([...(fd.deleted_ventes || []), ...(data.deleted_ventes || [])].map(String));
+    const delM = new Set([...(fd.deleted_mandats || []), ...(data.deleted_mandats || [])].map(String));
+    const byV = {}; (fd.ventes || []).forEach(v => { byV[v.id] = v; }); (data.ventes || []).forEach(v => { byV[v.id] = v; });
+    const byM = {}; (fd.mandats || []).forEach(m => { byM[m.id] = m; }); (data.mandats || []).forEach(m => { byM[m.id] = m; });
+    const merged = Object.assign({}, fd, data, {
+      ventes: Object.values(byV).filter(v => !delV.has(String(v.id))),
+      mandats: Object.values(byM).filter(m => !delM.has(String(m.id))),
+      deleted_ventes: [...delV], deleted_mandats: [...delM]
+    });
+    await new Promise(z => setTimeout(z, 300 + Math.random() * 900));
+    return ghWrite(merged, fresh.sha, retries - 1);
   }
   if (!r.ok) throw new Error('GitHub write HTTP ' + r.status);
   const j = await r.json();
@@ -1576,6 +1588,30 @@ function calcFiche() {
   ['row-opteven-date','row-opteven-num'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=pot>0?'':'none';});
   setTxt('r-total', cv);
   document.getElementById('total-lbl').textContent = 'Commission de ' + agent + ' sur cette vente' + (type === 'croise' ? ' (part vendeur)' : '');
+  // Total avec les primes de cette vente, et ce que donnerait 30 % / 40 % (pour motiver)
+  const mb2 = document.getElementById('motiv-box');
+  if (mb2) {
+    const rap = prRapid > 0 ? 30 : 0;
+    const opt = pot > 0 ? 100 : 0;
+    const primes = rap + opt + (pe || 0);
+    const detP = [rap ? '⚡ rapidité +30 €' : '', opt ? '🛡️ OPTEVEN +100 € (150 € dès 4 contrats dans le mois)' : '', pe ? '🎁 exceptionnelle +' + fmt(pe) : ''].filter(Boolean).join(' · ');
+    const lig = (lbl, c, fort) => '<div style="display:flex;justify-content:space-between;gap:.8rem;font-size:' + (fort ? '.85rem;font-weight:700' : '.78rem') + ';padding:.15rem 0"><span>' + lbl + '</span><span style="font-family:IBM Plex Mono,monospace">' + fmt(c) + ' <span style="color:var(--gm);font-weight:400">(total avec primes : <strong style="color:var(--v)">' + fmt(c + primes) + '</strong>)</span></span></div>';
+    let h = '';
+    if (GERANTS.includes(agent) || !(pv || pa)) { mb2.style.display = 'none'; mb2.innerHTML = ''; }
+    else {
+      if (type === 'classique' && mnHt >= 1000 && document.querySelector('input[name="via-prosp"]:checked')?.value !== 'oui') {
+        const c30 = Math.round(mnHt * 0.30 * 100) / 100, c40 = Math.round(mnHt * 0.40 * 100) / 100;
+        h += '<div style="font-family:IBM Plex Mono,monospace;font-size:.66rem;font-weight:700;color:#7a5a00;margin-bottom:.3rem">💰 CE QUE TU GAGNES SUR CETTE VENTE</div>'
+          + lig('À 30 %', c30, Math.abs(cv - c30) < 0.01) + lig('À 40 % (80 % de tes objectifs ventes et mandats)', c40, Math.abs(cv - c40) < 0.01)
+          + '<div style="font-size:.72rem;color:var(--v);font-weight:700;margin-top:.25rem">🚀 Passer à 40 % = +' + fmt(c40 - c30) + ' sur cette voiture</div>';
+      } else {
+        h += '<div style="font-family:IBM Plex Mono,monospace;font-size:.66rem;font-weight:700;color:#7a5a00;margin-bottom:.3rem">💰 CE QUE TU GAGNES SUR CETTE VENTE</div>' + lig('Commission', cv, true);
+      }
+      h += (detP ? '<div style="font-size:.68rem;color:var(--gm);margin-top:.3rem">Primes comptées : ' + detP + '</div>' : '')
+        + '<div style="font-size:.66rem;color:var(--gm);margin-top:.2rem">+ 15 € par avis Google (acquéreur et mandant). Les primes sont versées avec la paye du mois, à part de la commission.</div>';
+      mb2.innerHTML = h; mb2.style.display = '';
+    }
+  }
 }
 
 // ═══ ENREGISTRER
@@ -2146,10 +2182,15 @@ function effacerPayeReel(ag, mo) {
   const pr = _lsGet('aa_paye_reel', {}); if (!pr[mo]) pr[mo] = {}; pr[mo][ag] = null;
   localStorage.setItem('aa_paye_reel', JSON.stringify(pr)); _touchExtra('paye_reel', mo, ag); return ghPush();
 }
+function _canon(o) { // même contenu = même texte, quel que soit l'ordre des clés
+  if (o === null || typeof o !== 'object') return JSON.stringify(o);
+  if (Array.isArray(o)) return '[' + o.map(_canon).join(',') + ']';
+  return '{' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + _canon(o[k])).join(',') + '}';
+}
 function _extrasDiffer(remote) {
   const m = _mergeExtras(remote);
-  return JSON.stringify(m.paye_reel) !== JSON.stringify((remote || {}).paye_reel || {})
-      || JSON.stringify(m.unlock40)  !== JSON.stringify((remote || {}).unlock40  || {});
+  return _canon(m.paye_reel) !== _canon((remote || {}).paye_reel || {})
+      || _canon(m.unlock40)  !== _canon((remote || {}).unlock40  || {});
 }
 
 // Paye totale réellement à verser à un vendeur pour un mois (montant saisi dans « Versé agent » sinon calcul).
