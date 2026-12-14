@@ -181,6 +181,7 @@ var CLE_GITHUB = ['ghp_JJL', 'JoWlmIF', 'hUNbGA6Q', '6Y2r6IVE', 'hMCJ1JUMPd'].jo
         <button onclick="selectUser('Aurélien')" style="background:transparent;color:#1a1a1a;border:1.5px solid #1a1a1a;padding:.75rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left">👤 Aurélien</button>
         <button onclick="selectUser('Tom')" style="background:transparent;color:#1a1a1a;border:1.5px solid #1a1a1a;padding:.75rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left">👤 Tom</button>
         <button onclick="selectUser('Nael')" style="background:transparent;color:#1a1a1a;border:1.5px solid #1a1a1a;padding:.75rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left">👤 Nael</button>
+        <button onclick="selectUser('Pauline')" style="background:transparent;color:#1a1a1a;border:1.5px solid #1a1a1a;padding:.75rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left">👤 Pauline</button>
         <button onclick="selectUser('Louca')" style="background:transparent;color:#1a1a1a;border:1.5px solid #1a1a1a;padding:.75rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-align:left">👤 Louca</button>
       </div>
     </div>
@@ -258,7 +259,7 @@ var CLE_GITHUB = ['ghp_JJL', 'JoWlmIF', 'hUNbGA6Q', '6Y2r6IVE', 'hMCJ1JUMPd'].jo
             <option>Agence Aix-en-Provence</option></select></div>
         <div class="fl"><label>Agent commercial</label>
           <select id="agent" onchange="calcFiche()"><option value="">— Sélectionner —</option>
-            <option>Jules</option><option>Aurélien</option><option>Tom</option><option>Nael</option><option>Louca</option><option>Julien</option></select></div>
+            <option>Jules</option><option>Aurélien</option><option>Tom</option><option>Nael</option><option>Louca</option><option>Pauline</option><option>Julien</option></select></div>
         <div class="fl"><label>Date de la vente</label><input type="date" id="date_vente" oninput="calcFiche()"></div>
         <div class="fl"><label>Date d'entrée en stock</label><input type="date" id="date_entree_stock" oninput="calcFiche()" autocomplete="off"></div>
         <div class="fl"><label>Nom du client</label><input type="text" id="client" placeholder="Nom Prénom"></div>
@@ -270,7 +271,7 @@ var CLE_GITHUB = ['ghp_JJL', 'JoWlmIF', 'hUNbGA6Q', '6Y2r6IVE', 'hMCJ1JUMPd'].jo
             <option value="croise">Mandat croisé (20%/20%)</option><option value="stock_croise">Stock croisé (10%)</option><option value="direct">Vente direction (0%)</option></select></div>
         <div class="fl" id="bloc-mandant" style="display:none"><label>Croisé avec *</label>
           <select id="agent_mandant"><option value="">— Sélectionner —</option>
-            <option>Jules</option><option>Aurélien</option><option>Tom</option><option>Nael</option><option>Louca</option><option>Julien</option></select></div>
+            <option>Jules</option><option>Aurélien</option><option>Tom</option><option>Nael</option><option>Louca</option><option>Pauline</option><option>Julien</option></select></div>
         <div class="fl"><label>Prix de vente TTC (€)</label><input type="number" id="prix_vente" placeholder="0" min="0" step="1" oninput="calcFiche()"></div>
         <div class="fl"><label>Prix d'achat TTC (€)</label><input type="number" id="prix_achat" placeholder="0" min="0" step="1" oninput="calcFiche()"></div>
         <div class="fl fc"><label>Marge brute véhicule — calculé auto</label><input type="text" id="marge_brute" readonly placeholder="—"></div>
@@ -391,7 +392,7 @@ var CLE_GITHUB = ['ghp_JJL', 'JoWlmIF', 'hUNbGA6Q', '6Y2r6IVE', 'hMCJ1JUMPd'].jo
       <div class="gr" style="margin-bottom:.7rem">
         <div class="fl"><label>Agent</label>
           <select id="m-agent" onchange="autoAgenceMandat()"><option value="">— Sélectionner —</option>
-            <option>Jules</option><option>Aurélien</option><option>Tom</option><option>Nael</option><option>Louca</option><option>Julien</option></select></div>
+            <option>Jules</option><option>Aurélien</option><option>Tom</option><option>Nael</option><option>Louca</option><option>Pauline</option><option>Julien</option></select></div>
         <div class="fl"><label>Date</label><input type="date" id="m-date"></div>
         <div class="fl fc"><label>Véhicule (Marque Modèle)</label><input type="text" id="m-vehicule" placeholder="ex: Peugeot 3008 2021"></div>
         <div class="fl"><label>Nom du propriétaire</label><input type="text" id="m-proprio" placeholder="Nom Prénom"></div>
@@ -522,7 +523,7 @@ var CLE_GITHUB = ['ghp_JJL', 'JoWlmIF', 'hUNbGA6Q', '6Y2r6IVE', 'hMCJ1JUMPd'].jo
 <script>
 // ═══ CONSTANTES
 const TVA = 1.20;
-const AGENTS = ['Jules', 'Adrien', 'Léo', 'Aurélien', 'Tom', 'Nael', 'Louca', 'Julien', 'Jeremy'];
+const AGENTS = ['Jules', 'Adrien', 'Léo', 'Aurélien', 'Tom', 'Nael', 'Pauline', 'Louca', 'Julien', 'Jeremy'];
 const MANAGERS = ['Julien', 'Jules'];
 const AGENCES = {
   'Saint-Rémy': ['Aurélien', 'Nael', 'Julien', 'Pauline', 'Léo'],
@@ -1103,8 +1104,9 @@ function getObjForMonth(agent, mois) {
   const params = loadParams();
   const monthly = params._monthly_obj;
   if (monthly && monthly[mois] && monthly[mois][agent]) return monthly[mois][agent];
-  const _dec26={'2026-12':{'Tom':{obj_ventes:8,obj_mandats:12,prime_obj_ventes:250,prime_obj_mandats:150,bonus_dep:100},'Jules':{obj_ventes:6,obj_mandats:10,prime_obj_ventes:250,prime_obj_mandats:150,bonus_dep:100},'Nael':{obj_ventes:7,obj_mandats:12,prime_obj_ventes:250,prime_obj_mandats:150,bonus_dep:100},'Aurélien':{obj_ventes:7,obj_mandats:12,prime_obj_ventes:250,prime_obj_mandats:150,bonus_dep:100}}};
+  const _dec26={'2026-12':{'Tom':{obj_ventes:8,obj_mandats:12,prime_obj_ventes:250,prime_obj_mandats:150,bonus_dep:100},'Jules':{obj_ventes:6,obj_mandats:10,prime_obj_ventes:250,prime_obj_mandats:150,bonus_dep:100},'Nael':{obj_ventes:7,obj_mandats:12,prime_obj_ventes:250,prime_obj_mandats:150,bonus_dep:100},'Aurélien':{obj_ventes:7,obj_mandats:12,prime_obj_ventes:250,prime_obj_mandats:150,bonus_dep:100},'Pauline':{obj_ventes:3,obj_mandats:10,prime_obj_ventes:250,prime_obj_mandats:150,bonus_dep:100}}};
   if(_dec26[mois]&&_dec26[mois][agent])return _dec26[mois][agent];
+  if (typeof OBJ_DEFAUT_AGENT !== 'undefined' && OBJ_DEFAUT_AGENT[agent]) return OBJ_DEFAUT_AGENT[agent];
   return params[agent] || {obj_ventes:10, obj_mandats:8, prime_obj_ventes:250, prime_obj_mandats:150, bonus_dep:100};
 }
 
@@ -2048,7 +2050,9 @@ const APPRENTIS = ['Louca'];
 const GERANTS = ['Julien'];
 const OBJ_APPRENTI = { obj_ventes:4, obj_mandats:12, prime_obj_ventes:0, prime_obj_mandats:0, bonus_dep:100 };
 function moisCourant() { return new Date().toISOString().slice(0,7); }
-function estActif(a, mois) { const d = DEPARTS[a]; return !d || (mois || moisCourant()) < d; }
+const ARRIVEES = { 'Pauline': '2026-12' };
+const OBJ_DEFAUT_AGENT = { 'Pauline': { obj_ventes: 3, obj_mandats: 10, prime_obj_ventes: 250, prime_obj_mandats: 150, bonus_dep: 100 } };
+function estActif(a, mois) { const m = mois || moisCourant(); const d = DEPARTS[a], ar = ARRIVEES[a]; return (!d || m < d) && (!ar || m >= ar); }
 function agentsDuMois(mois) {
   const V = loadVentes();
   return AGENTS.filter(a => estActif(a, mois) || V.some(v => (v.agent === a || v.mandant === a) && v.mois_livraison === mois));
