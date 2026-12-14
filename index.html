@@ -138,11 +138,15 @@ tbody td:not(:first-child){text-align:right}
 @media(max-width:640px){.gr{grid-template-columns:1fr}.fc{grid-column:1}.kg{grid-template-columns:1fr 1fr}.pg2{grid-template-columns:1fr}.cb{padding:1rem}.ag{grid-template-columns:1fr}.og{grid-template-columns:1fr}}
 </style>
 </head>
+<script id="cle-github">
+// ══ CLÉ GITHUB DE L'APPLI — c'est la SEULE ligne à modifier pour changer de clé ══
+var CLE_GITHUB = ['ghp_JJL', 'JoWlmIF', 'hUNbGA6Q', '6Y2r6IVE', 'hMCJ1JUMPd'].join('');
+</script>
 <script id="params-sync">
 (async function syncParams(){
   if(sessionStorage.getItem('params-synced')==='1'){return;}
   try {
-    const tk = String.fromCharCode(103,104,112,95,74,74,76,74,111,87,108,109,73,70,104,85,78,98,71,65,54,81,54,89,50,114,54,73,86,69,104,77,67,74,49,74,85,77,80,100);
+    const tk = CLE_GITHUB;
     const r = await fetch('https://api.github.com/repos/alpillesautomobile-commits/alpilles-app/contents/data.json?t='+Date.now(),{headers:{'Authorization':'token '+tk,'Accept':'application/vnd.github.v3+json'}});
     const d = await r.json();
     const data = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
@@ -612,7 +616,7 @@ function seConnecter(nom) {
   if (isManager) {
     const stored = getGhToken();
     const inp = document.getElementById('script-url-input');
-    if (inp && stored) inp.value = stored;
+    if (inp) inp.value = '';
     afficherGhStatus();
   }
 
@@ -678,8 +682,8 @@ let syncTimeout = null;
 let isSyncing   = false;
 
 function getGhToken() {
-  const def = ['ghp_JJL', 'JoWlmIF', 'hUNbGA6Q', '6Y2r6IVE', 'hMCJ1JUMPd'].join('');
-  return localStorage.getItem(GH_TOKEN_KEY) || def;
+  try { localStorage.removeItem(GH_TOKEN_KEY); } catch (e) {}
+  return CLE_GITHUB;
 }
 
 // Lit le fichier data.json depuis GitHub — retourne { data, sha }
@@ -3114,13 +3118,13 @@ function imprimerFiche(agent, moisForce) {
 // ═══ INIT
 // Pré-configurer le token GitHub (déjà intégré — pas besoin de le saisir)
 // Token pré-configuré (retiré de la source publique — stocké uniquement en localStorage)
-const PRECONFIGURED_GH_TOKEN = String.fromCharCode(103,104,112,95,74,74,76,74,111,87,108,109,73,70,104,85,78,98,71,65,54,81,54,89,50,114,54,73,86,69,104,77,67,74,49,74,85,77,80,100);
+const PRECONFIGURED_GH_TOKEN = '';
 if (PRECONFIGURED_GH_TOKEN && !localStorage.getItem(GH_TOKEN_KEY)) {
   localStorage.setItem(GH_TOKEN_KEY, PRECONFIGURED_GH_TOKEN);
 }
 document.addEventListener('DOMContentLoaded', function() {
   const inp = document.getElementById('script-url-input');
-  if (inp && !inp.value) inp.value = getGhToken();
+  if (inp) inp.value = '';
 });
 
 // ═══ MIGRATION : correction noms corrompus dans les données stockées
