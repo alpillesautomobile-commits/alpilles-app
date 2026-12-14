@@ -279,8 +279,8 @@ tbody td:not(:first-child){text-align:right}
       <div class="stl">Récapitulatif</div>
       <table><thead><tr><th>Élément</th><th>TTC (€)</th><th>HT (€)</th></tr></thead>
       <tbody>
-        <tr><td class="tdl">Marge véhicule brute</td><td class="cmp pos" id="r-vttc">—</td><td class="cmp pos" id="r-vht">—</td></tr>
-        <tr><td class="tdl">Total frais</td><td class="cmp neg" id="r-fttc">—</td><td class="cmp neg" id="r-fht">—</td></tr>
+        <tr><td class="tdl">Marge véhicule (prix de vente − prix d'achat − carte grise)</td><td class="cmp pos" id="r-vttc">—</td><td class="cmp pos" id="r-vht">—</td></tr>
+        <tr><td class="tdl">Frais (sans la carte grise)</td><td class="cmp neg" id="r-fttc">—</td><td class="cmp neg" id="r-fht">—</td></tr>
         <tr class="rm"><td>Marge nette validée</td><td class="cmp" id="r-mttc">—</td><td class="cmp" id="r-mht">—</td></tr>
       </tbody></table>
     </div>
@@ -874,7 +874,7 @@ const FRAIS = [
   {id:'ct',        label:'Contrôle technique',           tva:true},
   {id:'revision',  label:'Révision',                     tva:true},
   {id:'cg_forfait',label:'Frais carte grise (forfait)',   tva:false, fixe:true, defaut:40},
-  {id:'cg_taxe',   label:'Carte grise (taxe régionale)', tva:false, fixe:true},
+  {id:'cg_taxe',   label:'Carte grise (taxe régionale) — reversée à l\'État, hors marge', tva:false, fixe:true},
   {id:'transport', label:'Frais de transport',            tva:true},
   {id:'nettoyage', label:'Frais de nettoyage',            tva:true, defaut:6},
   {id:'coffret',   label:'Coffret cadeau',                tva:true},
@@ -1484,10 +1484,11 @@ document.getElementById('type_vente')?.addEventListener('change', function() {
 function calcFiche() {
   const pv = getNum('prix_vente');
   const pa = getNum('prix_achat');
-  const mvTtc = pv - pa;
+  const cgTaxe = getNum('f_cg_taxe');
+  const mvTtc = pv - pa - cgTaxe;      // marge véhicule hors carte grise (la carte grise est reversée à l'État)
   const mvHt  = mvTtc / TVA;
   const mb = document.getElementById('marge_brute');
-  if (mb) mb.value = (pv || pa) ? fmt(mvTtc) + ' TTC  /  ' + fmt(mvHt) + ' HT' : '';
+  if (mb) mb.value = (pv || pa) ? fmt(pv - pa) + ' TTC' + (cgTaxe ? ' − carte grise ' + fmt(cgTaxe) + ' = ' + fmt(mvTtc) + ' TTC' : '') + '  /  ' + fmt(mvHt) + ' HT' : '';
 
   let tfTtc = 0, tfHt = 0;
   FRAIS.forEach(f => {
@@ -1495,13 +1496,13 @@ function calcFiche() {
     const t = getNum('f_'+f.id);
     const h = htDeTtc(t, avecTva);
     setTxt('fh_'+f.id, -h);
-    tfTtc += t; tfHt += h;
+    if (f.id !== 'cg_taxe') { tfTtc += t; tfHt += h; }
   });
 
   setTxt('r-vttc', mvTtc); setTxt('r-vht', mvHt);
   setTxt('r-fttc', -tfTtc); setTxt('r-fht', -tfHt);
   const mnTtc = mvTtc - tfTtc;
-  const cgVal = getNum('f_cg_taxe'); const mnHt  = Math.round(((pv - pa - cgVal) / TVA - (tfHt - cgVal)) * 100) / 100;
+  const mnHt  = Math.round((mvHt - tfHt) * 100) / 100;
   setTxt('r-mttc', mnTtc); setTxt('r-mht', mnHt);
   setTxt('r-base', mnHt);
 
@@ -1554,7 +1555,7 @@ function calcFiche() {
     cv = Math.round(mnHt * 0.10 * 100) / 100;
     document.getElementById('comm-lbl').textContent = 'Commission ' + agent + ' (stock société 10%)';
     document.getElementById('row-croise').style.display = 'none';
-    document.getElementById('comm-info').textContent = 'Stock société — ' + agent + ' peréoit 10%';
+    document.getElementById('comm-info').textContent = 'Stock société — ' + agent + ' perçoit 10%';
   } else {
     cv = mnHt * 0.20;
     const cm = mnHt * 0.20;
