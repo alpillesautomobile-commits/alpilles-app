@@ -1527,7 +1527,7 @@ function calcFiche() {
     document.getElementById('comm-lbl').textContent = 'Commission ' + agent + ' (stock croisé 10%)';
     document.getElementById('row-croise').style.display = '';
     document.getElementById('comm-info').textContent = 'Stock croisé — ' + agent + ' vend · ' + mandant + ' a apporté le stock';
-    document.getElementById('croise-det').innerHTML = agent + ' (vendeur) → <strong>' + fmt(cv) + '<\/strong><br>' + mandant + ' (apporteur) → <strong>' + fmt(cm_sc) + '<\/strong>';
+    document.getElementById('croise-det').innerHTML = agent + ' (vendeur, 10 %) → <strong>' + fmt(GERANTS.includes(agent) ? 0 : cv) + '<\/strong>' + (GERANTS.includes(agent) ? ' (gérant : reste à la société)' : '') + '<br>' + mandant + ' (croisé, 10 %) → <strong>' + fmt(GERANTS.includes(mandant) ? 0 : cm_sc) + '<\/strong>' + (GERANTS.includes(mandant) ? ' (gérant : reste à la société)' : '');
   }
 
   if (type === 'direct') {
@@ -1560,7 +1560,7 @@ function calcFiche() {
     document.getElementById('comm-lbl').textContent = 'Commission ' + agent + ' (stock société 10%)';
     document.getElementById('row-croise').style.display = 'none';
     document.getElementById('comm-info').textContent = 'Stock société — ' + agent + ' perçoit 10%';
-  } else {
+  } else if (type === 'croise') {
     cv = mnHt * 0.20;
     const cm = mnHt * 0.20;
     document.getElementById('comm-info').textContent = 'Mandat croisé — ' + agent + ' vend · ' + mandant + ' a rentré le mandat';
@@ -1569,6 +1569,7 @@ function calcFiche() {
     document.getElementById('croise-det').innerHTML = agent + ' (vendeur) → <strong>' + fmt(cv) + '</strong><br>' + mandant + ' (mandant) → <strong>' + fmt(cm) + '</strong>';
   }
 
+  if (GERANTS.includes(agent)) { cv = 0; const _cl = document.getElementById('comm-lbl'); if (_cl) _cl.textContent += ' — gérant : 0 €, reste à la société'; }
   setTxt('r-comm', cv);
   const pe  = getNum('prime_excep');
   const pot = getNum('prime_opteven');
@@ -1617,6 +1618,8 @@ function enregistrer() {
   else if (type === 'stock')        { cv = mnHt * 0.20; }
   else if (type === 'stock_croise') { cv = mnHt * 0.10; cm = mnHt * 0.10; } else if (type === 'stock_10') { cv = mnHt * 0.10; cm = 0; }
   else { cv = mnHt * 0.20; cm = mnHt * 0.20; }
+  if (GERANTS.includes(agent)) cv = 0;
+  if (GERANTS.includes(mandant)) cm = 0;
   const pe  = getNum('prime_excep');
   const pot = getNum('prime_opteven');
   const msh = Math.round((mnHt - cv - cm - pe - pot + (pot > 0 ? 480 : 0)) * 100) / 100;
@@ -1984,6 +1987,8 @@ function saveUnlock40(ag,mo,val){var p=JSON.parse(localStorage.getItem('aa_unloc
 const DEPARTS = { 'Adrien':'2026-12', 'Jeremy':'2026-12', 'Marie':'2026-12', 'Léo':'2026-12' };
 // Apprentis : objectifs par défaut tant qu'aucun objectif mensuel n'est fixé.
 const APPRENTIS = ['Louca'];
+// Gérant : ne touche aucune commission, sa part reste à la société (à partir de décembre 2026).
+const GERANTS = ['Julien'];
 const OBJ_APPRENTI = { obj_ventes:4, obj_mandats:12, prime_obj_ventes:0, prime_obj_mandats:0, bonus_dep:100 };
 function moisCourant() { return new Date().toISOString().slice(0,7); }
 function estActif(a, mois) { const d = DEPARTS[a]; return !d || (mois || moisCourant()) < d; }
@@ -2083,6 +2088,7 @@ function calculerPaye(agent, mois) {
     { cle:'best',  icone:'🏆', label:'Meilleur vendeur', detail: '', montant: best },
     { cle:'excep', icone:'🎁', label:'Prime exceptionnelle', detail: '', montant: excep },
   ];
+  if (nouveau && GERANTS.includes(agent)) lignes.forEach(l => { l.montant = 0; });
   const total = r2(lignes.reduce((s, l) => s + l.montant, 0));
 
   let verse = null;
