@@ -2154,7 +2154,7 @@ function calculerPaye(agent, mois) {
   const aVerser = verse === null ? total : verse;
 
   const voitures = livrees.map(v => ({
-    voiture: v.vehicule || '', client: v.client || '', type: v.type, dateLivr: v.date_livraison,
+    id: v.id, voiture: v.vehicule || '', client: v.client || '', type: v.type, dateLivr: v.date_livraison,
     marge: r2(v.marge_nette_ht), comm: commDe(v), commEnregistree: r2(v.comm_vendeur), recalcule: Math.abs(commDe(v) - r2(v.comm_vendeur)) > 0.009,
     taux: (v.marge_nette_ht || 0) > 0 ? Math.round(commDe(v) / v.marge_nette_ht * 100) : 0,
     rapid: v.prime_rapidite || 0, viaProsp: !!v.via_prospectrice
@@ -3302,8 +3302,12 @@ function controlesMois(mois) {
     if (v.agent && !estActif(v.agent, v.mois) && v.mois >= (DEPARTS[v.agent] || '9999')) add('orange', v, v.agent + ' ne fait plus partie de la société');
     if ((v.prime_opteven || 0) > 0 && ![100, 150].includes(Number(v.prime_opteven))) add('orange', v, 'OPTEVEN saisi à ' + fmt(v.prime_opteven) + ' (compté comme 1 contrat)');
     if (m > 0 && !GERANTS.includes(v.agent)) {
-      const [tv, tm] = tauxAttendu(v), tReel = (v.comm_vendeur || 0) / m;
-      if (Math.abs(tReel - tv) > 0.006) add(_livree(v) ? 'rouge' : 'orange', v, 'Commission enregistrée à ' + Math.round(tReel * 100) + ' %, attendu ' + Math.round(tv * 100) + ' %' + (_livree(v) ? ' (le bulletin utilise le bon taux)' : ''));
+      // Pour une voiture livrée, on contrôle ce que le bulletin paie vraiment (taux recalculé en fin de mois), pas la fiche.
+      const [tv, tm] = tauxAttendu(v);
+      let commPayee = v.comm_vendeur || 0;
+      if (_livree(v) && v.mois_livraison) { const car = (calculerPaye(v.agent, v.mois_livraison).voitures || []).find(x => x.id === v.id); if (car) commPayee = car.comm; }
+      const tReel = commPayee / m;
+      if (Math.abs(tReel - tv) > 0.006) add(_livree(v) ? 'rouge' : 'orange', v, (_livree(v) ? 'Commission payée à ' : 'Commission prévue à ') + Math.round(tReel * 100) + ' %, attendu ' + Math.round(tv * 100) + ' %');
       if (tm && Math.abs(((v.comm_mandant || 0) / m) - tm) > 0.006 && !GERANTS.includes(v.mandant)) add('rouge', v, 'Part croisée enregistrée à ' + Math.round((v.comm_mandant || 0) / m * 100) + ' %, attendu ' + Math.round(tm * 100) + ' %');
     }
     if (v.type === 'classique' && !v.date_entree_stock) add('orange', v, 'Date d\'entrée en stock manquante : prime rapidité impossible à vérifier');
