@@ -2319,7 +2319,7 @@ function afficherRecap() {
   const nb  = vm.length;
   const nbM = mm.length;
   const vl  = ventes.filter(v => v.mois_livraison === mois && v.agent === CURRENT_USER);
-  const vlCroise = ventes.filter(v => v.mois_livraison === mois && v.type==='croise' && v.mandant===CURRENT_USER);
+  const vlCroise = ventes.filter(v => ['croise','stock_croise'].includes(v.type) && v.mandant===CURRENT_USER && v.agent!==CURRENT_USER && (v.mois_livraison === mois || (!v.date_livraison && v.mois === mois)));
   const commMRecap = vlCroise.reduce((s,v) => s+(v.comm_mandant||0), 0);
   const marge  = vl.reduce((s,v) => s + (v.marge_nette_ht||0), 0);
   const ag = getObjForMonth(CURRENT_USER, mois);
@@ -2415,13 +2415,13 @@ function afficherRecap() {
     '<div style="margin-top:.9rem">'
     + '<div class="stl" style="margin-bottom:.65rem">🤝 Mes commissions mandant croisé — '+lblMois(mois)+' ('+vlCroise.length+')</div>'
     + '<div style="background:var(--w);border:1px solid var(--b);padding:.7rem .9rem;margin-bottom:.5rem">'
-    + '<table class="vt"><thead><tr><th>Véhicule</th><th>Vendu par</th><th style="text-align:right">Marge HT</th><th style="text-align:right">Ta commission (20%)</th><th style="text-align:right">Livrée le</th></tr></thead><tbody>'
+    + '<table class="vt"><thead><tr><th>Véhicule</th><th>Vendu par</th><th style="text-align:right">Marge HT</th><th style="text-align:right">Ta part (20 % mandat croisé · 10 % stock croisé)</th><th style="text-align:right">Livrée le</th></tr></thead><tbody>'
     + vlCroise.map(v => '<tr>'
         + '<td><div style="font-weight:500;font-size:.76rem">'+v.vehicule+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+'</div></td>'
         + '<td style="font-family:IBM Plex Mono,monospace;font-size:.7rem;color:var(--gm)">'+v.agent+'</td>'
         + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;color:var(--v)">'+fmt(v.marge_nette_ht)+'</td>'
         + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;font-weight:700;color:var(--ad)">'+fmt(v.comm_mandant)+'</td>'
-        + '<td style="font-family:IBM Plex Mono,monospace;font-size:.68rem;text-align:right;color:var(--v)">✅ '+fmtDate(v.date_livraison)+'</td>'
+        + '<td style="font-family:IBM Plex Mono,monospace;font-size:.68rem;text-align:right;color:'+(v.date_livraison?'var(--v)':'#b45309')+'">'+(v.date_livraison?'✅ '+fmtDate(v.date_livraison):'⏳ en attente de livraison')+'</td>'
         + '</tr>').join('')
     + '</tbody></table>'
     + '<div style="text-align:right;font-family:IBM Plex Mono,monospace;font-size:.78rem;font-weight:700;color:var(--ad);padding:.5rem 0 .1rem">Total mandant croisé : '+fmt(commMRecap)+'</div>'
@@ -2735,7 +2735,7 @@ function afficherAgent(vm, agent, params) {
   const ventes    = allV.filter(v => v.agent === agent && v.mois === moisSel);
   // Delivery-month ventes → for marge, pay, commissions
   const ventesLivr= allV.filter(v => v.agent === agent && v.mois_livraison === moisSel);
-  const mandatsCroises = allV.filter(v => v.mois_livraison === moisSel && v.type==='croise' && v.mandant===agent);
+  const mandatsCroises = allV.filter(v => v.mois_livraison === moisSel && ['croise','stock_croise'].includes(v.type) && v.mandant===agent && v.agent!==agent);
 
   const nb    = ventes.length;                                            // ventes signées ce mois
   const nl    = ventesLivr.length;                                        // livraisons ce mois
