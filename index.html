@@ -775,8 +775,8 @@ async function syncLoad() {
     // Éléments locaux non encore dans GitHub → à pousser
     const serverVIds = new Set(serverVentes.map(v => String(v.id)));
     const serverMIds = new Set(serverMandats.map(m => String(m.id)));
-    const unsavedV = localVentes.filter(v => !serverVIds.has(String(v.id)));
-    const unsavedM = localMandats.filter(m => !serverMIds.has(String(m.id)));
+    const unsavedV = localVentes.filter(v => !serverVIds.has(String(v.id)) && !ghDeletedV.has(String(v.id)) && !IDS_DOUBLONS.includes(Number(v.id)));
+    const unsavedM = localMandats.filter(m => !serverMIds.has(String(m.id)) && !ghDeletedM.has(String(m.id)));
 
     // Merge : GitHub + local non sauvegardés (dedup par id)
     const byIdV = {};
