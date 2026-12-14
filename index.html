@@ -296,8 +296,9 @@ tbody td:not(:first-child){text-align:right}
         <tr><td class="tdl">Prime contrat OPTEVEN 48 mois</td><td><input class="ni" type="number" id="prime_opteven" placeholder="0" step="1" oninput="calcFiche()"></td></tr>
         <tr id="row-opteven-date" style="display:none"><td class="tdl" style="color:var(--v)">Date souscription OPTEVEN</td><td><input class="ni" type="date" id="date_opteven" onchange="calcFiche()"></td></tr>
         <tr id="row-opteven-num" style="display:none"><td class="tdl" style="color:var(--v)">N° contrat OPTEVEN</td><td><input class="ni" type="text" id="num_contrat_opteven" placeholder="Ex: 819000798"></td></tr>
-        <tr id="row-rapidite" style="display:none"><td class="tdl" style="color:var(--v)">⚡ Prime rapidité (≤15j stock)</td><td class="cmp pos" id="r-rapidite">+30,00 €</td></tr>
-        <tr class="ct2"><td id="total-lbl">Total à verser</td><td class="cmp" id="r-total">—</td></tr>
+        <tr class="ct2"><td id="total-lbl">Commission sur cette vente</td><td class="cmp" id="r-total">—</td></tr>
+        <tr id="row-rapidite" style="display:none"><td class="tdl" style="color:var(--v)">⚡ Prime rapidité : 30 € en plus, payés à part sur le bulletin du mois</td><td class="cmp pos" id="r-rapidite">à part</td></tr>
+        <tr><td colspan="2" style="font-size:.68rem;color:var(--gm);padding-top:.4rem">Les primes (rapidité, OPTEVEN, exceptionnelle, avis Google, objectifs) ne sont pas dans ce montant : elles sont payées à part et détaillées sur le bulletin de fin de mois.</td></tr>
       </tbody></table>
     </div>
 
@@ -499,7 +500,7 @@ const TVA = 1.20;
 const AGENTS = ['Jules', 'Adrien', 'Léo', 'Aurélien', 'Tom', 'Nael', 'Louca', 'Julien', 'Jeremy'];
 const MANAGERS = ['Julien', 'Jules'];
 const AGENCES = {
-  'Saint-Rémy': ['Aurélien', 'Nael', 'Julien', 'Pauline'],
+  'Saint-Rémy': ['Aurélien', 'Nael', 'Julien', 'Pauline', 'Léo'],
   'Aix':        ['Jules', 'Adrien', 'Tom', 'Jeremy', 'Marie', 'Louca'],
 };
 
@@ -1567,8 +1568,8 @@ function calcFiche() {
   const pe  = getNum('prime_excep');
   const pot = getNum('prime_opteven');
   ['row-opteven-date','row-opteven-num'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=pot>0?'':'none';});
-  setTxt('r-total', cv + pe + pot + prRapid);
-  document.getElementById('total-lbl').textContent = type === 'croise' ? 'Total à verser à ' + agent + ' (vendeur)' : 'Total à verser à ' + agent;
+  setTxt('r-total', cv);
+  document.getElementById('total-lbl').textContent = 'Commission de ' + agent + ' sur cette vente' + (type === 'croise' ? ' (part vendeur)' : '');
 }
 
 // ═══ ENREGISTRER
@@ -2140,6 +2141,11 @@ function _extrasDiffer(remote) {
       || JSON.stringify(m.unlock40)  !== JSON.stringify((remote || {}).unlock40  || {});
 }
 
+// Paye totale réellement à verser à un vendeur pour un mois (montant saisi dans « Versé agent » sinon calcul).
+function payeVendeur(a, mois) { try { return calculerPaye(a, mois).aVerser; } catch (e) { return 0; } }
+// Paye totale des vendeurs rattachés à une agence ('Saint-Rémy' ou 'Aix').
+function payeAgence(agCourt, mois) { return r2((AGENCES[agCourt] || []).filter(a => AGENTS.includes(a)).reduce((s, a) => s + payeVendeur(a, mois), 0)); }
+
 // ═══ RECAP AGENT
 function afficherRecap() {
   window.getJulesPaye=function(mois){var p=JSON.parse(localStorage.getItem('aa_jules_paye')||'{}');return parseFloat(p[mois])||0;};
@@ -2215,8 +2221,8 @@ function afficherRecap() {
         +'<div><div style="font-size:.5rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gm)">Mandats</div><div style="font-family:IBM Plex Mono,monospace;font-size:1.15rem;font-weight:700;color:'+(pctM>=100?'var(--v)':'var(--n)')+'">'+nbM+'<span style="font-size:.65rem;color:var(--gm)"> / '+ag.obj_mandats+'</span></div><div style="height:4px;background:var(--gc);border-radius:2px;margin-top:.2rem"><div style="width:'+pctM+'%;height:100%;background:'+(pctM>=100?'var(--v)':'var(--ad)')+'"></div></div></div>'
         +'</div><div style="border-top:1px solid var(--gc);padding-top:.5rem;display:grid;grid-template-columns:1fr 1fr;gap:.3rem">'
         +'<div><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm)">Marge HT livrée</div><div style="font-family:IBM Plex Mono,monospace;font-size:.82rem;font-weight:600;color:var(--v)">'+fmt(mg)+'</div></div>'
-        +(CURRENT_USER==='Julien'?'<div><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm)">Résultat société</div><div style="font-family:IBM Plex Mono,monospace;font-size:.82rem;font-weight:600;color:var(--n)">'+fmt(rsDisplay)+'</div></div>':'')
-        +'<div style="grid-column:1/-1"><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm)">Commission à verser</div><div style="font-family:IBM Plex Mono,monospace;font-size:.78rem;color:var(--gm)">'+fmt(cv)+'</div></div>'
+        +(CURRENT_USER==='Julien'?'<div><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm)">Résultat société (tout payé)</div><div style="font-family:IBM Plex Mono,monospace;font-size:.82rem;font-weight:600;color:var(--n)">'+fmt(mg-payeVendeur(a,mois))+'</div></div>':'')
+        +'<div style="grid-column:1/-1"><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm)">Paye totale à verser</div><div style="font-family:IBM Plex Mono,monospace;font-size:.9rem;font-weight:700;color:var(--n)">'+fmt(payeVendeur(a,mois))+'</div><div style="font-size:.6rem;color:var(--gm)">'+((P=>P.verse!==null?'montant versé enregistré · calcul : '+fmt(P.total):'commission '+fmt(P.comm+P.commM)+' + primes '+fmt(P.total-P.comm-P.commM))(calculerPaye(a,mois)))+'</div></div>'
         +(CURRENT_USER==='Julien'?'<div style="grid-column:1/-1;margin-top:.4rem;padding:.3rem .5rem;border-radius:6px;background:'+(at40Manual?'rgba(34,197,94,.1)':'rgba(200,200,200,.1)')+';border:1px solid '+(at40Manual?'rgba(34,197,94,.3)':'rgba(200,200,200,.4)')+'"><button onclick="setUnlock40(\''+a+'\',' +'\''+mois+'\','+!at40Manual+')" style="font-size:.72rem;padding:.15rem .45rem;border-radius:4px;border:none;background:'+(at40Manual?'rgba(34,197,94,.2)':'#e5e7eb')+';cursor:pointer;color:'+(at40Manual?'#166534':'#374151')+'">'+( at40Manual?'&#10003; 40% d&#233;bloqu&#233; &#8212; Verrouiller':'&#128274; D&#233;bloquer les 40%')+'</button></div><div style="grid-column:1/-1;margin-top:.3rem;padding:.4rem .6rem;border-radius:6px;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.3)"><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#a16207;margin-bottom:.3rem">Prime exceptionnelle</div><div style="display:flex;align-items:center;gap:.5rem"><input type="number" id="prime_'+a+'_'+mois+'" value="'+getPrime(a,mois)+'" style="width:90px;padding:.2rem .4rem;border:1px solid #ca8a04;border-radius:4px;font-family:IBM Plex Mono,monospace;font-size:.78rem" onchange="setPrime(\''+a+'\',\''+mois+'\',this.value)"><span style="font-size:.75rem;color:#555">&#8364;</span></div></div>'+(a==='Jules'?'<div style="grid-column:1/-1;margin-top:.3rem;padding:.4rem .6rem;border-radius:6px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.3)"><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6366f1;margin-bottom:.3rem">Paye mensuelle Jules</div><div style="display:flex;align-items:center;gap:.5rem"><input type="number" id="julesPaye_'+mois+'" value="'+getJulesPaye(mois)+'" style="width:90px;padding:.2rem .4rem;border:1px solid #6366f1;border-radius:4px;font-family:IBM Plex Mono,monospace;font-size:.78rem" onchange="saveJulesPaye(this.value,\''+mois+'\')"><span style="font-size:.75rem;color:#555">&#8364;</span></div></div>':''):'')
         +(at40||manqueV>0||manqueM>0||gainPotA>0
           ? '<div style="grid-column:1/-1;margin-top:.5rem;padding:.5rem .7rem;border-radius:8px;font-size:.8rem;background:'+(at40?'rgba(34,197,94,.12)':'rgba(255,140,0,.12)')+';border:1px solid '+(at40?'rgba(34,197,94,.3)':'rgba(255,140,0,.3)')+'">'
@@ -2242,7 +2248,7 @@ function afficherRecap() {
       const agL=allLiv.filter(v=>v.agence===agLabel);
       const agM=allM.filter(m=>m.agence?m.agence===agLabel:agents.includes(m.agent));
       const agMg=agL.reduce((s,v)=>s+(v.marge_nette_ht||0),0);
-      const agRs=agL.reduce((s,v)=>{const r=v.resultat_societe_ht!=null?v.resultat_societe_ht:(v.marge_nette_ht-(v.comm_vendeur||0)-(v.comm_mandant||0)-(v.prime_excep||0)-(v.prime_opteven||0)-(v.prime_rapidite||0)+((v.prime_opteven||0)>0?380:0));return s+r;},0);
+      const agRs=agMg-payeAgence(agenceName,mois);
       const agOpt = agV.filter(v => (v.prime_opteven||0) > 0).length;
       return '<div style="flex:1;min-width:260px">'
         +'<div style="background:var(--n);color:var(--w);padding:.55rem 1rem;font-family:Libre Baskerville,serif;font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.8rem">'
@@ -2261,7 +2267,7 @@ function afficherRecap() {
       +Object.entries(AGENCES).map(([nom,agents])=>buildAgenceSection(nom,agents)).join('')
       +'</div>';
 
-    const livrRows = allLiv.map(v => {const b=v.comm_vendeur||0;const cDisp=b;return '<tr><td>'+(v.date_livraison||v.date_vente||'')+'</td><td>'+(v.vehicule||'')+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</td><td>'+(v.client||'')+'</td><td>'+(v.agent||'')+'</td><td>'+fmt(v.marge_nette_ht||0)+'</td><td>'+fmt(cDisp)+(v.prime_rapidite>0?' <span style="color:#f59e0b;font-size:10px;font-weight:700">⚡+30€</span>':'')+'</td></tr>';}).join('');
+    const livrRows = allLiv.map(v => {const b=v.comm_vendeur||0;const cDisp=b;return '<tr><td>'+(v.date_livraison||v.date_vente||'')+'</td><td>'+(v.vehicule||'')+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</td><td>'+(v.client||'')+'</td><td>'+(v.agent||'')+'</td><td>'+fmt(v.marge_nette_ht||0)+'</td><td>'+fmt(cDisp)+'</td></tr>';}).join('');
     const livrManagerHtml = allLiv.length ? '<table class="vt"><thead><tr><th>Livraison</th><th>Véhicule</th><th>Client</th><th>Agent</th><th>Marge HT</th><th>Commission</th></tr></thead><tbody>'+livrRows+'</tbody></table>' : '<div style="color:var(--gm);font-size:.75rem;font-family:IBM Plex Mono,monospace;padding:.5rem 0">Aucune livraison ce mois.</div>';
 
     const venteRows = allV.map(v => '<tr><td>'+(v.date_vente||'')+'</td><td>'+(v.vehicule||'')+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</td><td>'+(v.client||'')+'</td><td>'+(v.agent||'')+'</td><td>'+(v.type||'')+'</td><td><span class="tag" style="background:'+(v.livraison_statut==='Livrée'?'#d1fae5':'#fff3e0')+';color:'+(v.livraison_statut==='Livrée'?'#065f46':'#b45309')+'">'+( v.livraison_statut||'')+'</span></td></tr>').join('');
@@ -2360,7 +2366,7 @@ function afficherRecap() {
       + vl.map(v => '<tr>'
           + '<td><div style="font-weight:500">'+v.vehicule+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+' · vendu le '+fmtDate(v.date)+'</div></td>'
           + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;color:var(--v)">'+fmt(v.marge_nette_ht)+'</td>'
-          + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;font-weight:600;color:var(--v)">'+fmt(v.comm_vendeur||0)+(v.prime_rapidite>0?' <span style="color:#f59e0b;font-size:10px;font-weight:700">⚡+30€</span>':'')+'</td>'
+          + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;font-weight:600;color:var(--v)">'+fmt(v.comm_vendeur||0)+'</td>'
           + '<td style="font-family:IBM Plex Mono,monospace;font-size:.68rem;text-align:right;color:var(--v)">✅ '+fmtDate(v.date_livraison)+'</td>'
           + '</tr>').join('')
       + '</tbody></table>';
@@ -2646,8 +2652,8 @@ function afficherDashboard() {
   const kz = document.getElementById('kpi-zone');
   if (kz) kz.innerHTML = ''
     + '<div class="kpi hl"><div class="kl">Marge nette HT</div><div class="kv">'+fmt(totalMarge)+'</div><div class="ks">Avant commissions · '+nbL+' livraison(s)</div></div>'
-    + '<div class="kpi ok"><div class="kl">Commissions vendeurs</div><div class="kv" style="color:var(--r)">− '+fmt(totalComm)+'</div><div class="ks">Total à verser agents</div></div>'
-    + (CURRENT_USER==='Julien'?'<div class="kpi" style="border-top-color:#1a56d6"><div class="kl">Résultat société HT</div><div class="kv" style="color:#1a56d6">'+fmt(totalMarge-totalComm)+'</div><div class="ks">Marge − commissions</div></div>':'')
+    + '<div class="kpi ok"><div class="kl">Paye totale vendeurs</div><div class="kv" style="color:var(--r)">− '+fmt(totalComm)+'</div><div class="ks">Commissions + toutes primes</div></div>'
+    + (CURRENT_USER==='Julien'?'<div class="kpi" style="border-top-color:#1a56d6"><div class="kl">Résultat société HT</div><div class="kv" style="color:#1a56d6">'+fmt(totalMarge-totalComm)+'</div><div class="ks">Marge − paye totale vendeurs</div></div>':'')
     + '<div class="kpi nf"><div class="kl">Livraisons</div><div class="kv">'+nbL+' / '+nbV+'</div><div class="ks">'+nbAtt+' en attente</div></div>'
     + '<div class="kpi wn"><div class="kl">Avis Google en attente</div><div class="kv">'+avisAtt+'</div><div class="ks">À confirmer</div></div>';
 
@@ -2657,7 +2663,7 @@ function afficherDashboard() {
     const va = vm.filter(v => v.agence===ag);                            // ventes signées ce mois pour cette agence
     const vla= vliv.filter(v => v.agence===ag);                          // livraisons de ce mois pour cette agence
     const m  = vla.reduce((s,v) => s+(v.marge_nette_ht||0), 0);         // marge sur livraisons
-    const c  = vla.reduce((s,v) => s+(v.comm_vendeur||0)+(v.comm_mandant||0)+(v.prime_excep||0)+(v.prime_opteven||0)+(v.prime_rapidite||0), 0); // commissions sur livraisons
+    const c  = payeAgence(ag.indexOf('Aix')>-1?'Aix':'Saint-Rémy', mois); // paye totale des vendeurs de l'agence
     const rs = vla.reduce((s,v) => {
       const r = v.resultat_societe_ht != null
         ? v.resultat_societe_ht
@@ -2672,8 +2678,8 @@ function afficherDashboard() {
       + '<div class="ar"><span>Ventes</span><span style="font-family:IBM Plex Mono,monospace">'+va.length+'</span></div>'
       + '<div class="ar"><span>Livraisons</span><span style="font-family:IBM Plex Mono,monospace">'+vla.length+'</span></div>'
       + '<div class="ar"><span>Marge nette HT</span><span style="font-family:IBM Plex Mono,monospace;color:var(--gm)">'+fmt(m)+'</span></div>'
-      + '<div class="ar"><span>Commissions versées</span><span style="font-family:IBM Plex Mono,monospace;color:var(--r)">− '+fmt(c)+'</span></div>'
-      + (CURRENT_USER==='Julien'?'<div class="ar" style="border-top:1px solid var(--b);padding-top:.3rem;margin-top:.15rem"><span style="font-weight:600">Résultat société HT</span><span style="font-family:IBM Plex Mono,monospace;font-weight:700;color:#1a56d6">'+fmt(rsDisplay)+'</span></div>':'')
+      + '<div class="ar"><span>Paye totale vendeurs</span><span style="font-family:IBM Plex Mono,monospace;color:var(--r)">− '+fmt(c)+'</span></div>'
+      + (CURRENT_USER==='Julien'?'<div class="ar" style="border-top:1px solid var(--b);padding-top:.3rem;margin-top:.15rem"><span style="font-weight:600">Résultat société HT (tout payé)</span><span style="font-family:IBM Plex Mono,monospace;font-weight:700;color:#1a56d6">'+fmt(m-c)+'</span></div>':'')
       + '</div>';
   }).join('');
 
@@ -2764,7 +2770,7 @@ function afficherAgent(vm, agent, params) {
           + '<td><div style="font-weight:500;font-size:.76rem">'+v.vehicule+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+'</div></td>'
           + '<td><span class="tag '+(v.type==='classique'?'tgc':v.type==='stock'?'tgs':'tgcr')+'">'+v.type+'</span></td>'
           + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;color:'+(v.marge_nette_ht>=0?'var(--v)':'var(--r)')+'">'+fmt(v.marge_nette_ht)+'</td>'
-          + '<td style="font-family:IBM Plex Mono,monospace;text-align:right">'+fmt(v.comm_vendeur||0)+(v.prime_rapidite>0?' <span style="color:#f59e0b;font-size:10px;font-weight:700">⚡+30€</span>':'')+'</td>'
+          + '<td style="font-family:IBM Plex Mono,monospace;text-align:right">'+fmt(v.comm_vendeur||0)+'</td>'
           + '<td style="text-align:right"><span class="tag '+(v.livraison_statut==='Livrée'?'tgl':'tga')+'">'+v.livraison_statut+'</span></td>'
           + '<td><button class="delbtn" onclick="supprimerVente('+v.id+')" title="Supprimer">✕</button></td>'
           + '</tr>').join('')
@@ -2778,7 +2784,7 @@ function afficherAgent(vm, agent, params) {
           + '<td><div style="font-weight:500;font-size:.76rem">'+v.vehicule+(v.prime_opteven>0?' <span style=\"font-size:.6rem;color:#2a9;font-weight:700\">OPTEVEN</span>':'')+'</div><div style="font-size:.65rem;color:var(--gm)">'+v.client+'</div></td>'
           + '<td><span class="tag '+(v.type==='classique'?'tgc':v.type==='stock'?'tgs':'tgcr')+'">'+v.type+'</span></td>'
           + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;color:'+(v.marge_nette_ht>=0?'var(--v)':'var(--r)')+'">'+fmt(v.marge_nette_ht)+'</td>'
-          + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;font-weight:600;color:var(--v)">'+fmt(v.comm_vendeur||0)+(v.prime_rapidite>0?' <span style="color:#f59e0b;font-size:10px;font-weight:700">⚡+30€</span>':'')+'</td>'
+          + '<td style="font-family:IBM Plex Mono,monospace;text-align:right;font-weight:600;color:var(--v)">'+fmt(v.comm_vendeur||0)+'</td>'
           + '<td style="font-family:IBM Plex Mono,monospace;font-size:.68rem;text-align:right;color:var(--v)">✅ '+fmtDate(v.date_livraison)+'</td>'
           + '</tr>').join('')
       + '</tbody></table>';
