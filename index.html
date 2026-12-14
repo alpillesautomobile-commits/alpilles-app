@@ -439,9 +439,9 @@ var CLE_GITHUB = ['ghp_JJL', 'JoWlmIF', 'hUNbGA6Q', '6Y2r6IVE', 'hMCJ1JUMPd'].jo
       <div class="stl" style="margin-bottom:.7rem">🔗 Synchronisation GitHub</div>
       <div class="gr">
         <div class="fl fc">
-          <label>Token GitHub (Personal Access Token)</label>
+          <label>Nouvelle clé GitHub (colle-la ici puis Enregistrer)</label>
           <div style="display:flex;gap:.5rem;align-items:flex-end">
-            <input type="text" id="script-url-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" style="flex:1;border:none;border-bottom:1.5px solid var(--b);background:transparent;font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--n);padding:.22rem 0;outline:none">
+            <input type="text" id="script-url-input" placeholder="github_pat_…" autocomplete="off" style="flex:1;border:none;border-bottom:1.5px solid var(--b);background:transparent;font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--n);padding:.22rem 0;outline:none">
             <button class="btn bs" onclick="sauvegarderToken()" style="white-space:nowrap;flex-shrink:0">✔ Enregistrer</button>
             <button class="btn" onclick="testerSync()" style="white-space:nowrap;flex-shrink:0">🔄 Tester</button>
           </div>
@@ -449,7 +449,7 @@ var CLE_GITHUB = ['ghp_JJL', 'JoWlmIF', 'hUNbGA6Q', '6Y2r6IVE', 'hMCJ1JUMPd'].jo
       </div>
       <div style="margin-top:.7rem;font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--gm);line-height:1.6">
         Synchronisation via GitHub · Repo : <strong>alpillesautomobile-commits/alpilles-data</strong><br>
-        Le token est pré-configuré — la sync fonctionne directement.
+        La clé actuelle est déjà installée. Ce champ sert seulement à la remplacer par une nouvelle.
       </div>
       <div id="token-status" style="margin-top:.5rem;font-family:'IBM Plex Mono',monospace;font-size:.65rem;font-weight:600"></div>
     </div>
@@ -2904,14 +2904,30 @@ async function pushEmbeddedParams(params) {
     });
   } catch(e) { console.warn('pushEmbeddedParams err', e); }
 }
-function sauvegarderToken() {
-  const val = document.getElementById('script-url-input')?.value?.trim();
-  if (!val) return toast('Colle le token GitHub avant d\'enregistrer', true);
-  if (!val.startsWith('ghp_') && !val.startsWith('github_pat_'))
-    return toast('Token invalide — doit commencer par ghp_', true);
-  localStorage.setItem(GH_TOKEN_KEY, val);
-  afficherGhStatus();
-  toast('✅ Token GitHub enregistré');
+async function sauvegarderToken() {
+  const inp = document.getElementById('script-url-input');
+  const val = (inp?.value || '').trim();
+  const st = document.getElementById('token-status');
+  const dire = (m, err) => { if (st) { st.textContent = m; st.style.color = err ? 'var(--r)' : 'var(--v)'; } toast(m, err); };
+  if (!val) return dire('Colle la nouvelle clé avant d\'enregistrer', true);
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]+$/.test(val)) return dire('Clé invalide : elle doit commencer par github_pat_', true);
+  const H = { 'Authorization': 'token ' + val, 'Accept': 'application/vnd.github.v3+json' };
+  try {
+    dire('⏳ Vérification de la nouvelle clé…');
+    const t1 = await fetch('https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + GH_FILE, { headers: H, cache: 'no-store' });
+    if (!t1.ok) return dire('❌ Cette clé n\'a pas accès aux données (erreur ' + t1.status + '). Rien n\'a été changé.', true);
+    const url = 'https://api.github.com/repos/' + GH_OWNER + '/alpilles-app/contents/index.html';
+    const cur = await (await fetch(url + '?t=' + Date.now(), { headers: H, cache: 'no-store' })).json();
+    if (!cur.content) return dire('❌ Cette clé n\'a pas accès au code de l\'appli. Rien n\'a été changé.', true);
+    const src = decodeURIComponent(escape(atob(cur.content.replace(/\n/g, ''))));
+    const nouveau = src.replace(/var CLE_GITHUB = [^;\n]+;/, "var CLE_GITHUB = '" + val + "';");
+    if (nouveau === src) return dire('❌ Ligne de clé introuvable dans le code. Rien n\'a été changé.', true);
+    const r = await fetch(url, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, H),
+      body: JSON.stringify({ message: 'Nouvelle clé GitHub installée depuis Paramètres', content: btoa(unescape(encodeURIComponent(nouveau))), sha: cur.sha }) });
+    if (!r.ok) return dire('❌ Impossible d\'enregistrer (erreur ' + r.status + '). Rien n\'a été changé.', true);
+    CLE_GITHUB = val; if (inp) inp.value = '';
+    dire('✅ Nouvelle clé installée. Tout le monde l\'aura en rechargeant l\'appli d\'ici 1 à 2 minutes.');
+  } catch (e) { dire('❌ Erreur : ' + e.message + '. Rien n\'a été changé.', true); }
 }
 
 function sauvegarderScriptUrl() { sauvegarderToken(); }
