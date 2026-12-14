@@ -2002,7 +2002,12 @@ function moisOpteven(v) {
 // dans le dernier mois du trimestre (septembre, décembre, mars, juin).
 function finDeTrimestre(mois) { const m = parseInt(mois.split('-')[1]); return m % 3 === 0; }
 
+// Règles en vigueur à partir de décembre 2026. Les mois d'avant restent calculés
+// exactement comme le bulletin de l'époque (historique figé, déjà payé).
+const DEBUT_REGLES_2026_12 = '2026-12';
+
 function calculerPaye(agent, mois) {
+  const nouveau = mois >= DEBUT_REGLES_2026_12;
   const V = loadVentes(), M = loadMandats();
   const p = getObjForMonth(agent, mois) || {};
   const g = (loadParams() || {})._global || {};
@@ -2011,14 +2016,20 @@ function calculerPaye(agent, mois) {
   const livrees  = V.filter(v => v.agent === agent && v.mois_livraison === mois);
   const signees  = V.filter(v => v.agent === agent && v.mois === mois);
   const mandats  = M.filter(m => m.agent === agent && m.mois === mois);
-  const croises  = V.filter(v => v.mandant === agent && v.agent !== agent && v.mois_livraison === mois && (v.comm_mandant || 0) > 0);
-  const contrats = V.filter(v => v.agent === agent && (v.prime_opteven || 0) > 0 && moisOpteven(v) === mois);
+  const croises  = nouveau
+    ? V.filter(v => v.mandant === agent && v.agent !== agent && v.mois_livraison === mois && (v.comm_mandant || 0) > 0)
+    : V.filter(v => v.mois_livraison === mois && v.type === 'croise' && v.mandant === agent);
+  const moisOptLegacy = v => v.mois_opteven || v.mois_livraison || v.mois;
+  const contrats = nouveau
+    ? V.filter(v => v.agent === agent && (v.prime_opteven || 0) > 0 && moisOpteven(v) === mois)
+    : (mois >= '2026-07' ? V.filter(v => v.agent === agent && (v.prime_opteven || 0) > 0 && moisOptLegacy(v) === mois)
+                         : livrees.filter(v => (v.prime_opteven || 0) > 0));
 
-  const objV = def(p.obj_ventes, 10), objM = def(p.obj_mandats, 8);
+  const objV = nouveau ? def(p.obj_ventes, 10) : (p.obj_ventes || 10), objM = nouveau ? def(p.obj_mandats, 8) : (p.obj_mandats || 8);
   const nb = signees.length, nbM = mandats.length;
 
-  const comm   = r2(livrees.reduce((s, v) => s + (v.comm_vendeur || 0), 0));
-  const commM  = r2(croises.reduce((s, v) => s + (v.comm_mandant || 0), 0));
+  const comm   = r2(livrees.reduce((s, v) => s + r2(v.comm_vendeur), 0));
+  const commM  = r2(croises.reduce((s, v) => s + r2(v.comm_mandant), 0));
   const rapid  = r2(livrees.reduce((s, v) => s + (v.prime_rapidite || 0), 0));
   const nbAvis = livrees.reduce((s, v) => s + ((v.avis_acquereur || v.avis_google) === 'oui' ? 1 : 0) + (v.avis_mandant === 'oui' ? 1 : 0), 0);
   const avis   = nbAvis * 15;
@@ -2027,27 +2038,30 @@ function calculerPaye(agent, mois) {
 
   const nbOpt   = contrats.length;
   const tauxOpt = nbOpt >= def(g.palier_opteven, 4) ? def(g.comm_opteven_haut, 150) : def(g.comm_opteven_bas, 100);
-  const opteven = nbOpt * tauxOpt;
+  const opteven = (nouveau || mois >= '2026-07') ? nbOpt * tauxOpt : r2(contrats.reduce((s, v) => s + (v.prime_opteven || 0), 0));
 
-  const primeOv = (objV > 0 && nb  >= objV) ? def(p.prime_obj_ventes, 250)  : 0;
-  const primeOm = (objM > 0 && nbM >= objM) ? def(p.prime_obj_mandats, 150) : 0;
+  const primeOv = nouveau ? ((objV > 0 && nb  >= objV) ? def(p.prime_obj_ventes, 250)  : 0) : (nb  >= objV ? (p.prime_obj_ventes  || 250) : 0);
+  const primeOm = nouveau ? ((objM > 0 && nbM >= objM) ? def(p.prime_obj_mandats, 150) : 0) : (nbM >= objM ? (p.prime_obj_mandats || 150) : 0);
   const depasse = nb - objV;
-  const bonus   = depasse >= 8 ? depasse * def(p.bonus_dep, 50) : 0;
+  const tauxBonus = nouveau ? def(p.bonus_dep, 50) : (p.bonus_dep || 100);
+  const bonus   = nouveau ? (depasse >= 8 ? depasse * tauxBonus : 0) : (depasse > 0 ? depasse * tauxBonus : 0);
 
   const trimData = calcPrimeTrim(agent, mois);
-  const trim     = finDeTrimestre(mois) ? (trimData.prime || 0) : 0;
+  const trim     = (!nouveau || finDeTrimestre(mois)) ? (trimData.prime || 0) : 0;
   const best     = calcPrimeBestAgent(agent, mois) ? 150 : 0;
-  const primePal = 0; // supprimée : remplacée par la prime trimestrielle
+  const marge    = livrees.reduce((s, v) => s + (v.marge_nette_ht || 0), 0);
+  const primePal = nouveau ? 0 : palier(marge); // supprimée à partir de déc. 2026 (doublon de la prime trimestrielle)
 
   const lignes = [
     { cle:'comm',  icone:'🚗', label:'Commission sur tes voitures livrées', detail: livrees.length + ' voiture' + (livrees.length > 1 ? 's' : '') + ' livrée' + (livrees.length > 1 ? 's' : ''), montant: comm },
     { cle:'commM', icone:'🤝', label:'Commission mandats croisés', detail: croises.length + ' voiture' + (croises.length > 1 ? 's' : '') + ' vendue' + (croises.length > 1 ? 's' : '') + ' par un collègue', montant: commM },
     { cle:'rapid', icone:'⚡', label:'Prime rapidité', detail: (rapid / 30) + ' × 30 € (vendue en 15 jours ou moins)', montant: rapid },
-    { cle:'opt',   icone:'🛡️', label:'Contrats OPTEVEN', detail: nbOpt + ' contrat' + (nbOpt > 1 ? 's' : '') + ' signé' + (nbOpt > 1 ? 's' : '') + ' × ' + tauxOpt + ' €', montant: opteven },
+    { cle:'opt',   icone:'🛡️', label:'Contrats OPTEVEN', detail: nbOpt + ' contrat' + (nbOpt > 1 ? 's' : '') + ' signé' + (nbOpt > 1 ? 's' : '') + ((nouveau || mois >= '2026-07') ? ' × ' + tauxOpt + ' €' : ''), montant: opteven },
     { cle:'avis',  icone:'⭐', label:'Avis Google', detail: nbAvis + ' avis × 15 €', montant: avis },
     { cle:'ov',    icone:'🎯', label:'Objectif ventes atteint', detail: nb + ' ventes / objectif ' + objV, montant: primeOv },
     { cle:'om',    icone:'📋', label:'Objectif mandats atteint', detail: nbM + ' mandats / objectif ' + objM, montant: primeOm },
-    { cle:'bonus', icone:'🚀', label:'Bonus dépassement', detail: depasse + ' ventes au-delà de l\'objectif × ' + def(p.bonus_dep, 50) + ' €', montant: bonus },
+    { cle:'bonus', icone:'🚀', label:'Bonus dépassement', detail: depasse + ' ventes au-delà de l\'objectif × ' + tauxBonus + ' €', montant: bonus },
+    { cle:'pal',   icone:'💶', label:'Prime palier marge', detail: 'Marge du mois : ' + fmt(marge), montant: primePal },
     { cle:'trim',  icone:'📊', label:'Prime trimestrielle', detail: 'Marge du trimestre : ' + fmt(trimData.marge || 0), montant: trim },
     { cle:'best',  icone:'🏆', label:'Meilleur vendeur', detail: '', montant: best },
     { cle:'excep', icone:'🎁', label:'Prime exceptionnelle', detail: '', montant: excep },
@@ -2069,7 +2083,7 @@ function calculerPaye(agent, mois) {
   return {
     agent, mois, lignes, total, verse, ajustement, aVerser, voitures,
     croises: croises.map(v => ({ voiture: v.vehicule || '', vendeur: v.agent, marge: r2(v.marge_nette_ht), comm: r2(v.comm_mandant) })),
-    contrats: contrats.map(v => ({ voiture: v.vehicule || '', client: v.client || '', date: v.date_opteven || v.date })),
+    contrats: contrats.map(v => ({ voiture: v.vehicule || '', client: v.client || '', date: v.date_opteven || v.date, montant: (nouveau || mois >= '2026-07') ? tauxOpt : (v.prime_opteven || 0) })),
     // valeurs à plat pour l'affichage existant
     comm, commM, rapid, avis, avisAtt, excep, opteven, nbOpt, tauxOpt, primeOv, primeOm, bonus, primePal,
     trimData: { prime: trim, marge: trimData.marge || 0, manquant: trimData.manquant || 0, prochainPalier: trimData.prochainPalier || 0, primeAcquise: trimData.prime || 0 },
@@ -2714,7 +2728,7 @@ function afficherAgent(vm, agent, params) {
   const primeOv  = P.primeOv;
   const primeOm  = P.primeOm;
   const bonus    = P.bonus;
-  const primePal = 0;
+  const primePal = P.primePal;
   const trimData = P.trimData;
   const isBest   = P.best > 0;
   const primeBest= P.best;
@@ -3031,7 +3045,7 @@ function imprimerFiche(agent, moisForce) {
 
   const optHtml = P.contrats.length ? (
     '<h2>🛡️ Tes contrats OPTEVEN signés en ' + ml + '</h2><table class="det"><thead><tr><th>Voiture</th><th>Client</th><th>Signé le</th><th class="r">Prime</th></tr></thead><tbody>'
-    + P.contrats.map(c => '<tr><td>' + esc(c.voiture) + '</td><td>' + esc(c.client) + '</td><td>' + fd(c.date) + '</td><td class="r b">' + fm(P.tauxOpt) + '</td></tr>').join('')
+    + P.contrats.map(c => '<tr><td>' + esc(c.voiture) + '</td><td>' + esc(c.client) + '</td><td>' + fd(c.date) + '</td><td class="r b">' + fm(c.montant) + '</td></tr>').join('')
     + '</tbody></table><p class="aide">100 € par contrat. Dès 4 contrats dans le mois, chaque contrat passe à 150 €.</p>') : '';
 
   const trimInfo = (!finDeTrimestre(mois) && P.trimData.primeAcquise > 0)
