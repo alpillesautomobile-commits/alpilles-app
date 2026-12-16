@@ -2150,6 +2150,14 @@ function calculerPaye(agent, mois) {
     { cle:'excep', icone:'🎁', label:'Prime exceptionnelle', detail: '', montant: excep },
   ];
   if (nouveau && GERANTS.includes(agent)) lignes.forEach(l => { l.montant = 0; });
+  // Primes modifiées à la main par la direction (onglet Mon récap) : elles remplacent le calcul, ligne par ligne.
+  let modifs = {};
+  try { modifs = ((JSON.parse(localStorage.getItem('aa_paye_modif') || '{}')[mois]) || {})[agent] || {}; } catch (e) {}
+  lignes.forEach(l => {
+    if (l.cle === 'comm' || l.cle === 'commM' || !modifs || modifs[l.cle] === undefined || modifs[l.cle] === null || isNaN(parseFloat(modifs[l.cle]))) return;
+    l.original = l.montant; l.montant = r2(parseFloat(modifs[l.cle])); l.modifie = Math.abs(l.montant - l.original) > 0.004;
+  });
+  const L = k => (lignes.find(l => l.cle === k) || {}).montant || 0;
   const total = r2(lignes.reduce((s, l) => s + l.montant, 0));
 
   let verse = null;
@@ -2169,9 +2177,10 @@ function calculerPaye(agent, mois) {
     croises: croises.map(v => ({ voiture: v.vehicule || '', vendeur: v.agent, marge: r2(v.marge_nette_ht), comm: r2(v.comm_mandant) })),
     contrats: contrats.map(v => ({ voiture: v.vehicule || '', client: v.client || '', date: v.date_opteven || v.date, montant: (nouveau || mois >= '2026-07') ? tauxOpt : (v.prime_opteven || 0) })),
     // valeurs à plat pour l'affichage existant
-    comm, commM, rapid, avis, avisAtt, excep, opteven, nbOpt, tauxOpt, primeOv, primeOm, bonus, primePal,
-    trimData: { prime: trim, marge: trimData.marge || 0, manquant: trimData.manquant || 0, prochainPalier: trimData.prochainPalier || 0, primeAcquise: trimData.prime || 0 },
-    best, nb, nbM, objV, objM, nbLivr: livrees.length
+    comm, commM, rapid: L('rapid'), avis: L('avis'), avisAtt, excep: L('excep'), opteven: L('opt'), nbOpt, tauxOpt, primeOv: L('ov'), primeOm: L('om'), bonus: L('bonus'), primePal: L('pal'),
+    modifie: lignes.some(l => l.modifie),
+    trimData: { prime: L('trim'), marge: trimData.marge || 0, manquant: trimData.manquant || 0, prochainPalier: trimData.prochainPalier || 0, primeAcquise: trimData.prime || 0 },
+    best: L('best'), nb, nbM, objV, objM, nbLivr: livrees.length
   };
 }
 
@@ -2186,7 +2195,7 @@ function _mergeExtras(remote) {
   remote = remote || {};
   const rts = remote.extras_ts || {}, lts = _lsGet('aa_extras_ts', {});
   const out = { extras_ts: Object.assign({}, rts) };
-  [['paye_reel', 'aa_paye_reel'], ['unlock40', 'aa_unlock40'], ['clotures', 'aa_clotures']].forEach(([kind, key]) => {
+  [['paye_reel', 'aa_paye_reel'], ['unlock40', 'aa_unlock40'], ['clotures', 'aa_clotures'], ['paye_modif', 'aa_paye_modif']].forEach(([kind, key]) => {
     const R = remote[kind] || {}, L = _lsGet(key, {}), res = JSON.parse(JSON.stringify(R));
     Object.keys(L).forEach(mo => Object.keys(L[mo] || {}).forEach(ag => {
       const k = kind + '|' + mo + '|' + ag, lt = lts[k] || 0, rt = rts[k] || 0;
@@ -2216,7 +2225,8 @@ function _extrasDiffer(remote) {
   const m = _mergeExtras(remote);
   return _canon(m.paye_reel) !== _canon((remote || {}).paye_reel || {})
       || _canon(m.unlock40)  !== _canon((remote || {}).unlock40  || {})
-      || _canon(m.clotures)  !== _canon((remote || {}).clotures  || {});
+      || _canon(m.clotures)  !== _canon((remote || {}).clotures  || {})
+      || _canon(m.paye_modif) !== _canon((remote || {}).paye_modif || {});
 }
 
 // Paye totale réellement à verser à un vendeur pour un mois (montant saisi dans « Versé agent » sinon calcul).
@@ -2261,7 +2271,7 @@ function afficherRecap() {
     const totalMarge    = allLiv.reduce((s,v) => s+(v.marge_nette_ht||0), 0);
     window._recapTotalMarge = totalMarge + revenuOptevenTotal(mois);
     const _prRecap = JSON.parse(localStorage.getItem('aa_paye_reel')||'{}');
-    const totalVerse = AGENTS.reduce((s,a) => {const ov=(_prRecap[mois]&&_prRecap[mois][a]!==undefined)?parseFloat(_prRecap[mois][a]):null;return s+(ov!==null?ov:calcPayeTotal(a,mois));}, 0);
+    const totalVerse = AGENTS.reduce((s,a) => s + payeVendeur(a,mois), 0);
     const totalSociete  = window._recapTotalMarge - totalVerse;
     const totalComm     = allLiv.reduce((s,v) => s+(v.comm_vendeur||0)+(v.comm_mandant||0), 0);
 
@@ -2307,7 +2317,7 @@ function afficherRecap() {
         +'</div><div style="border-top:1px solid var(--gc);padding-top:.5rem;display:grid;grid-template-columns:1fr 1fr;gap:.3rem">'
         +'<div><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm)">Marge HT livrée</div><div style="font-family:IBM Plex Mono,monospace;font-size:.82rem;font-weight:600;color:var(--v)">'+fmt(mg)+'</div></div>'
         +(CURRENT_USER==='Julien'?'<div><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm)">Résultat société (tout payé)</div><div style="font-family:IBM Plex Mono,monospace;font-size:.82rem;font-weight:600;color:var(--n)">'+fmt(mg+revenuOptevenAgent(a,mois)-payeVendeur(a,mois))+'</div></div>':'')
-        +'<div style="grid-column:1/-1"><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm)">Paye totale à verser</div><div style="font-family:IBM Plex Mono,monospace;font-size:.9rem;font-weight:700;color:var(--n)">'+fmt(payeVendeur(a,mois))+'</div><div style="font-size:.6rem;color:var(--gm)">'+((P=>P.verse!==null?'montant versé enregistré · calcul : '+fmt(P.total):'commission '+fmt(P.comm+P.commM)+' + primes '+fmt(P.total-P.comm-P.commM))(calculerPaye(a,mois)))+'</div></div>'
+        +'<div style="grid-column:1/-1"><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm)">Paye totale à verser</div><div style="font-family:IBM Plex Mono,monospace;font-size:.9rem;font-weight:700;color:var(--n)">'+fmt(payeVendeur(a,mois))+'</div><div style="font-size:.6rem;color:var(--gm)">'+((P=>(P.verse!==null?'montant versé enregistré · calcul : '+fmt(P.total):'commission '+fmt(P.comm+P.commM)+' + primes '+fmt(P.total-P.comm-P.commM))+(P.modifie?' · primes modifiées ✏️':''))(calculerPaye(a,mois)))+'</div>'+(CURRENT_USER==='Julien'?'<button class="btn" style="font-size:.55rem;margin-top:.3rem" onclick="ouvrirModifPaye(\''+a+'\',\''+mois+'\')">✏️ Modifier la paye (primes et total)</button>':'')+'</div>'
         +(CURRENT_USER==='Julien'?'<div style="grid-column:1/-1;margin-top:.4rem;padding:.3rem .5rem;border-radius:6px;background:'+(at40Manual?'rgba(34,197,94,.1)':'rgba(200,200,200,.1)')+';border:1px solid '+(at40Manual?'rgba(34,197,94,.3)':'rgba(200,200,200,.4)')+'"><button onclick="setUnlock40(\''+a+'\',' +'\''+mois+'\','+!at40Manual+')" style="font-size:.72rem;padding:.15rem .45rem;border-radius:4px;border:none;background:'+(at40Manual?'rgba(34,197,94,.2)':'#e5e7eb')+';cursor:pointer;color:'+(at40Manual?'#166534':'#374151')+'">'+( at40Manual?'&#10003; 40% d&#233;bloqu&#233; &#8212; Verrouiller':'&#128274; D&#233;bloquer les 40%')+'</button></div><div style="grid-column:1/-1;margin-top:.3rem;padding:.4rem .6rem;border-radius:6px;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.3)"><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#a16207;margin-bottom:.3rem">Prime exceptionnelle</div><div style="display:flex;align-items:center;gap:.5rem"><input type="number" id="prime_'+a+'_'+mois+'" value="'+getPrime(a,mois)+'" style="width:90px;padding:.2rem .4rem;border:1px solid #ca8a04;border-radius:4px;font-family:IBM Plex Mono,monospace;font-size:.78rem" onchange="setPrime(\''+a+'\',\''+mois+'\',this.value)"><span style="font-size:.75rem;color:#555">&#8364;</span></div></div>'+(a==='Jules'?'<div style="grid-column:1/-1;margin-top:.3rem;padding:.4rem .6rem;border-radius:6px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.3)"><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6366f1;margin-bottom:.3rem">Paye mensuelle Jules</div><div style="display:flex;align-items:center;gap:.5rem"><input type="number" id="julesPaye_'+mois+'" value="'+getJulesPaye(mois)+'" style="width:90px;padding:.2rem .4rem;border:1px solid #6366f1;border-radius:4px;font-family:IBM Plex Mono,monospace;font-size:.78rem" onchange="saveJulesPaye(this.value,\''+mois+'\')"><span style="font-size:.75rem;color:#555">&#8364;</span></div></div>':''):'')
         +(at40||manqueV>0||manqueM>0||gainPotA>0
           ? '<div style="grid-column:1/-1;margin-top:.5rem;padding:.5rem .7rem;border-radius:8px;font-size:.8rem;background:'+(at40?'rgba(34,197,94,.12)':'rgba(255,140,0,.12)')+';border:1px solid '+(at40?'rgba(34,197,94,.3)':'rgba(255,140,0,.3)')+'">'
@@ -3146,7 +3156,7 @@ function imprimerFiche(agent, moisForce) {
     '<tr><td class="ic">' + icone + '</td><td><div class="lb">' + label + '</div>' + (detail ? '<div class="dt">' + detail + '</div>' : '') + '</td>'
     + '<td class="mt' + (fort ? ' fort' : '') + '">' + (montant > 0 && !fort ? '+ ' : '') + fm(montant) + '</td></tr>';
 
-  let corps = lignes.map(l => ligneHtml(l.icone, l.label, l.detail, l.montant)).join('');
+  let corps = lignes.map(l => ligneHtml(l.icone, l.label, l.modifie ? (l.detail ? l.detail + ' · ' : '') + 'montant fixé par la direction' : l.detail, l.montant)).join('');
   if (!lignes.length) corps = '<tr><td colspan="3" class="vide">Rien à verser ce mois-ci.</td></tr>';
   corps += '<tr class="tot"><td></td><td>TOTAL</td><td class="mt">' + fm(P.total) + '</td></tr>';
   if (P.verse !== null && Math.abs(P.ajustement) > 0.005) {
@@ -3450,6 +3460,77 @@ function afficherSociete() {
     return r;
   };
 })();
+
+// ─── MODIFIER LA PAYE À LA MAIN (Julien) : chaque prime + total ─────────
+function ouvrirModifPaye(agent, mois) {
+  if (CURRENT_USER !== 'Julien') return toast('Réservé à Julien', true);
+  if (estCloture(mois)) return toast('🔒 ' + lblMois(mois) + ' est clôturé : rouvre le mois dans Contrôles pour modifier', true);
+  const P = calculerPaye(agent, mois);
+  const fixe = P.lignes.filter(l => l.cle === 'comm' || l.cle === 'commM');
+  const primes = P.lignes.filter(l => !(l.cle === 'comm' || l.cle === 'commM'));
+  document.getElementById('modif-paye')?.remove();
+  const d = document.createElement('div'); d.id = 'modif-paye';
+  d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem';
+  const ligne = (l, edit) => '<tr style="border-bottom:1px solid #eee"><td style="padding:.35rem .3rem;font-size:.78rem">' + l.icone + ' ' + _esc(l.label)
+    + (edit && l.modifie ? '<div style="font-size:.62rem;color:#b45309">calcul : ' + fmt(l.original) + '</div>' : '') + '</td>'
+    + '<td style="text-align:right;padding:.35rem .3rem">' + (edit
+      ? '<input type="number" step="1" data-cle="' + l.cle + '" data-calc="' + (l.modifie ? l.original : l.montant) + '" value="' + l.montant + '" oninput="_mpTotal()" style="width:95px;text-align:right;font-family:IBM Plex Mono,monospace;font-size:.8rem;padding:.2rem .35rem;border:1px solid #ccc;border-radius:3px">'
+      : '<span style="font-family:IBM Plex Mono,monospace;font-size:.8rem">' + fmt(l.montant) + '</span>') + '</td></tr>';
+  d.innerHTML = '<div style="background:#fff;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:1.1rem 1.2rem;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.3)">'
+    + '<div style="font-family:Libre Baskerville,serif;font-weight:700;font-size:1rem;margin-bottom:.2rem">✏️ Paye de ' + _esc(agent) + ' — ' + lblMois(mois) + '</div>'
+    + '<div style="font-size:.68rem;color:#777;margin-bottom:.7rem">Change le montant d\'une prime ou le total. Le bulletin, la case grise, le tableau de bord et le résultat société suivent automatiquement.</div>'
+    + '<table style="width:100%;border-collapse:collapse">' + fixe.map(l => ligne(l, false)).join('') + primes.map(l => ligne(l, true)).join('')
+    + '<tr><td style="padding:.5rem .3rem;font-weight:700;font-size:.8rem">Total des lignes</td><td id="mp-somme" style="text-align:right;font-family:IBM Plex Mono,monospace;font-weight:700;font-size:.85rem"></td></tr>'
+    + '<tr style="background:#f3f1ec"><td style="padding:.5rem .3rem;font-weight:700;font-size:.8rem">💰 Total à verser<div style="font-size:.62rem;font-weight:400;color:#777">laisse égal au total des lignes, ou mets un autre montant</div></td>'
+    + '<td style="text-align:right;padding:.35rem .3rem"><input type="number" step="1" id="mp-total" value="' + P.aVerser + '" oninput="this.dataset.touche=1;_mpTotal()" style="width:105px;text-align:right;font-family:IBM Plex Mono,monospace;font-size:.85rem;font-weight:700;padding:.25rem .35rem;border:2px solid #1a1a1a;border-radius:3px"' + (P.verse !== null ? ' data-touche="1"' : '') + '></td></tr></table>'
+    + '<div id="mp-ajust" style="font-size:.7rem;color:#b45309;min-height:1em;margin:.4rem 0"></div>'
+    + '<div style="display:flex;gap:.4rem;justify-content:space-between;flex-wrap:wrap;margin-top:.5rem">'
+    + '<button class="btn" onclick="_mpReset(\'' + agent + '\',\'' + mois + '\')">↺ Revenir au calcul</button>'
+    + '<div style="display:flex;gap:.4rem"><button class="btn" onclick="document.getElementById(\'modif-paye\').remove()">Annuler</button>'
+    + '<button class="btn bs" onclick="_mpSave(\'' + agent + '\',\'' + mois + '\')">✔ Enregistrer</button></div></div></div>';
+  d.addEventListener('click', e => { if (e.target === d) d.remove(); });
+  document.body.appendChild(d);
+  d.dataset.fixe = String(fixe.reduce((s, l) => s + l.montant, 0));
+  _mpTotal();
+}
+function _mpSomme() {
+  const d = document.getElementById('modif-paye'); let s = parseFloat(d.dataset.fixe) || 0;
+  d.querySelectorAll('input[data-cle]').forEach(i => { s += parseFloat(i.value) || 0; });
+  return r2(s);
+}
+function _mpTotal() {
+  const s = _mpSomme(), t = document.getElementById('mp-total');
+  document.getElementById('mp-somme').textContent = fmt(s);
+  if (!t.dataset.touche) t.value = s;
+  const ec = r2((parseFloat(t.value) || 0) - s);
+  document.getElementById('mp-ajust').textContent = Math.abs(ec) > 0.004 ? 'Ajustement sur le bulletin : ' + (ec > 0 ? '+' : '') + fmt(ec) : '';
+}
+async function _mpSave(agent, mois) {
+  if (estCloture(mois)) return toast('🔒 ' + lblMois(mois) + ' est clôturé', true);
+  const d = document.getElementById('modif-paye');
+  const m = {};
+  d.querySelectorAll('input[data-cle]').forEach(i => { const v = r2(parseFloat(i.value) || 0); if (Math.abs(v - parseFloat(i.dataset.calc)) > 0.004) m[i.dataset.cle] = v; });
+  const pm = _lsGet('aa_paye_modif', {}); if (!pm[mois]) pm[mois] = {};
+  pm[mois][agent] = Object.keys(m).length ? m : null;
+  localStorage.setItem('aa_paye_modif', JSON.stringify(pm)); _touchExtra('paye_modif', mois, agent);
+  const s = _mpSomme(), t = r2(parseFloat(document.getElementById('mp-total').value) || 0);
+  const pr = _lsGet('aa_paye_reel', {}); if (!pr[mois]) pr[mois] = {};
+  pr[mois][agent] = Math.abs(t - s) > 0.004 ? t : null; // total différent des lignes = montant versé enregistré
+  localStorage.setItem('aa_paye_reel', JSON.stringify(pr)); _touchExtra('paye_reel', mois, agent);
+  d.remove();
+  await ghPush();
+  toast('✅ Paye de ' + agent + ' enregistrée : ' + fmt(payeVendeur(agent, mois)));
+  try { afficherRecap(); } catch (e) {} try { afficherDashboard(); } catch (e) {}
+}
+async function _mpReset(agent, mois) {
+  if (!confirm('Revenir au calcul automatique pour ' + agent + ' en ' + lblMois(mois) + ' ?\n\nToutes les primes modifiées et le total saisi seront effacés.')) return;
+  const pm = _lsGet('aa_paye_modif', {}); if (!pm[mois]) pm[mois] = {}; pm[mois][agent] = null;
+  localStorage.setItem('aa_paye_modif', JSON.stringify(pm)); _touchExtra('paye_modif', mois, agent);
+  document.getElementById('modif-paye')?.remove();
+  await effacerPayeReel(agent, mois);
+  toast('↺ ' + agent + ' : retour au calcul (' + fmt(payeVendeur(agent, mois)) + ')');
+  try { afficherRecap(); } catch (e) {} try { afficherDashboard(); } catch (e) {}
+}
 
 // ═══ INIT
 // Pré-configurer le token GitHub (déjà intégré — pas besoin de le saisir)
