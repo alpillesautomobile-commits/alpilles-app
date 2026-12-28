@@ -2140,9 +2140,9 @@ function calculerPaye(agent, mois) {
 
   // Ventes classiques : le taux définitif dépend des objectifs du mois de vente, atteints parfois
   // après la livraison. On recalcule donc le taux ici ; l'écart éventuel est signalé.
-  const palier = palier40(agent, mois);
+  const palierOk = palier40(agent, mois);
   const commDe = v => (nouveau && v.type === 'classique' && (v.marge_nette_ht || 0) > 0)
-    ? r2(v.marge_nette_ht * ((palier && !v.via_prospectrice && v.marge_nette_ht >= 1000) ? 0.40 : tauxClassique(v.marge_nette_ht, v.agent, v.mois, v.via_prospectrice, v.mois_livraison)))
+    ? r2(v.marge_nette_ht * ((palierOk && !v.via_prospectrice && v.marge_nette_ht >= 1000) ? 0.40 : tauxClassique(v.marge_nette_ht, v.agent, v.mois, v.via_prospectrice, v.mois_livraison)))
     : r2(v.comm_vendeur);
   const comm   = r2(livrees.reduce((s, v) => s + commDe(v), 0));
   const commM  = r2(croises.reduce((s, v) => s + r2(v.comm_mandant), 0));
@@ -2222,7 +2222,7 @@ function calculerPaye(agent, mois) {
     contrats: contrats.map(v => ({ voiture: v.vehicule || '', client: v.client || '', date: v.date_opteven || v.date, montant: (nouveau || mois >= '2026-07') ? tauxOpt : (v.prime_opteven || 0) })),
     // valeurs à plat pour l'affichage existant
     comm, commM, rapid: L('rapid'), avis: L('avis'), avisAtt, excep: L('excep'), opteven: L('opt'), nbOpt, tauxOpt, primeOv: L('ov'), primeOm: L('om'), bonus: L('bonus'), primePal: L('pal'),
-    modifie: lignes.some(l => l.modifie), mg, mgInfo, palier,
+    modifie: lignes.some(l => l.modifie), mg, mgInfo, palier40: palierOk,
     trimData: { prime: L('trim'), marge: trimData.marge || 0, manquant: trimData.manquant || 0, prochainPalier: trimData.prochainPalier || 0, primeAcquise: trimData.prime || 0 },
     best: L('best'), nb, nbM, objV, objM, nbLivr: livrees.length
   };
