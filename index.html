@@ -3586,7 +3586,7 @@ function blocNiveauMG(agent, mois) {
   const opt = (v, t) => '<option value="' + v + '"' + ((info.niveau || '') === v ? ' selected' : '') + '>' + t + '</option>';
   let etat = '<span style="color:var(--gm)">Payé à la commission seule</span>';
   if (g) etat = g.vacances ? '🏖️ Vacances : pas de garanti ce mois'
-    : g.ok ? (P.mg > 0 ? '✅ Conditions remplies : complément de ' + fmt(P.mg) : '✅ Conditions remplies, ses commissions dépassent déjà ' + fmt(g.montant))
+    : g.ok ? (P.mg > 0 ? '✅ Conditions remplies : complément de ' + fmt(P.mg) + ' à lui verser à part (il ne le voit nulle part, ni sur son bulletin)' : '✅ Conditions remplies, ses commissions dépassent déjà ' + fmt(g.montant))
     : '⏳ Il manque ' + (g.manqueV ? g.manqueV + ' vente(s) ' : '') + (g.manqueV && g.manqueM ? 'et ' : '') + (g.manqueM ? g.manqueM + ' mandat(s)' : '') + ' pour le garanti de ' + fmt(g.montant);
   return '<div style="grid-column:1/-1;margin-top:.4rem;padding:.4rem .6rem;border-radius:6px;background:rgba(120,90,40,.06);border:1px dashed rgba(120,90,40,.35)">'
     + '<div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm);margin-bottom:.25rem">🔒 Minimum garanti (visible par toi seul)</div>'
@@ -3609,6 +3609,30 @@ async function setNiveauMG(agent, mois, niveau, vacances) {
   toast('✅ ' + agent + ' : ' + (NIVEAUX_MG[cur.niveau] ? NIVEAUX_MG[cur.niveau].label : 'aucun niveau') + (cur.vacances ? ' (vacances)' : '') + ' à partir de ' + lblMois(mois));
   try { afficherRecap(); } catch (e) {} try { afficherDashboard(); } catch (e) {}
 }
+
+
+// ─── Le minimum garanti n'est visible que par Julien ─────────
+// Pour tout autre utilisateur (vendeurs, Jules) et sur le bulletin imprimé,
+// la paye est montrée SANS le complément garanti.
+function _sansComplement(P) {
+  if (!P || !(P.mg > 0)) return P;
+  const Q = Object.assign({}, P);
+  Q.lignes = P.lignes.filter(l => l.cle !== 'mg');
+  Q.total = r2(P.total - P.mg);
+  Q.ajustement = P.verse === null || P.verse === undefined ? 0 : r2(P.verse - Q.total);
+  Q.aVerser = P.verse === null || P.verse === undefined ? Q.total : P.verse;
+  Q.mg = 0; Q.mgInfo = null;
+  return Q;
+}
+(function () {
+  const calc = calculerPaye;
+  calculerPaye = function (agent, mois) {
+    const P = calc(agent, mois);
+    return (CURRENT_USER !== 'Julien' || window._bulletinSansMG) ? _sansComplement(P) : P;
+  };
+  const impr = imprimerFiche;
+  imprimerFiche = function () { window._bulletinSansMG = true; try { return impr.apply(this, arguments); } finally { window._bulletinSansMG = false; } };
+})();
 
 // ═══ INIT
 // Pré-configurer le token GitHub (déjà intégré — pas besoin de le saisir)
