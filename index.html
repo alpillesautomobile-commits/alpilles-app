@@ -2066,7 +2066,39 @@ function tauxClassique(mnHt, agent, moisVente, viaProsp, moisLivr) {
   if (viaProsp) return 0.30;
   if ((mnHt || 0) < 1000) return 0.30;
   if (getUnlock40(agent, moisVente) || (moisLivr && getUnlock40(agent, moisLivr))) return 0.40;
+  // Janvier 2027 : une vente à plus de 1 800 € HT de marge passe à 40 % d'office.
+  if ((moisLivr || moisVente || '') >= REGLE_40_2027 && (mnHt || 0) > SEUIL_40_VENTE) return 0.40;
   return calcTauxComm(mnHt, agent, moisVente);
+}
+
+// ═══ Règles de janvier 2027 ═══
+// 40 % sur un mandat (marge ≥ 1 000 € HT, hors téléprospectrice) si : 80 % des objectifs,
+// OU 8 000 € HT de marge livrée dans le mois (toutes ventes) avec 8 mandats rentrés,
+// OU plus de 1 800 € HT de marge sur la vente elle-même.
+const REGLE_40_2027 = '2027-01';
+const SEUIL_40_VENTE = 1800, PALIER_40_MARGE = 8000, PALIER_40_MANDATS = 8;
+function palier40(agent, mois) {
+  if (!mois || mois < REGLE_40_2027) return false;
+  const marge = loadVentes().filter(v => v.agent === agent && v.mois_livraison === mois).reduce((s, v) => s + (v.marge_nette_ht || 0), 0);
+  const nbM = loadMandats().filter(m => m.agent === agent && m.mois === mois).length;
+  return marge >= PALIER_40_MARGE && nbM >= PALIER_40_MANDATS;
+}
+
+// Minimum garanti (grille interne de Julien). Personne n'a de niveau au départ.
+// Le complément n'est versé que si les conditions du mois sont remplies, et jamais en vacances.
+const NIVEAUX_MG = {
+  formation: { label: 'Formation', montant: 800,  ventes: 0, mandats: 10 },
+  confirme:  { label: 'Vendeur confirmé', montant: 1200, ventes: 3, mandats: 8 },
+  elite:     { label: 'Élite', montant: 1800, ventes: 3, mandats: 8 },
+};
+// Le niveau choisi pour un mois reste valable les mois suivants tant que Julien ne le change pas.
+function getNiveauMG(agent, mois) {
+  let n = {}; try { n = JSON.parse(localStorage.getItem('aa_niveaux') || '{}'); } catch (e) {}
+  const ici = (n[mois] || {})[agent] || null;
+  let niveau = null;
+  const avant = Object.keys(n).filter(m => m <= mois && n[m] && n[m][agent] && n[m][agent].niveau !== undefined).sort();
+  if (avant.length) niveau = n[avant[avant.length - 1]][agent].niveau || null;
+  return { niveau, vacances: !!(ici && ici.vacances) };
 }
 
 // OPTEVEN : payé au mois où le contrat a été signé.
@@ -2108,8 +2140,9 @@ function calculerPaye(agent, mois) {
 
   // Ventes classiques : le taux définitif dépend des objectifs du mois de vente, atteints parfois
   // après la livraison. On recalcule donc le taux ici ; l'écart éventuel est signalé.
+  const palierOk = palier40(agent, mois);
   const commDe = v => (nouveau && v.type === 'classique' && (v.marge_nette_ht || 0) > 0)
-    ? r2(v.marge_nette_ht * tauxClassique(v.marge_nette_ht, v.agent, v.mois, v.via_prospectrice, v.mois_livraison))
+    ? r2(v.marge_nette_ht * ((palierOk && !v.via_prospectrice && v.marge_nette_ht >= 1000) ? 0.40 : tauxClassique(v.marge_nette_ht, v.agent, v.mois, v.via_prospectrice, v.mois_livraison)))
     : r2(v.comm_vendeur);
   const comm   = r2(livrees.reduce((s, v) => s + commDe(v), 0));
   const commM  = r2(croises.reduce((s, v) => s + r2(v.comm_mandant), 0));
@@ -2157,6 +2190,17 @@ function calculerPaye(agent, mois) {
     if (l.cle === 'comm' || l.cle === 'commM' || !modifs || modifs[l.cle] === undefined || modifs[l.cle] === null || isNaN(parseFloat(modifs[l.cle]))) return;
     l.original = l.montant; l.montant = r2(parseFloat(modifs[l.cle])); l.modifie = Math.abs(l.montant - l.original) > 0.004;
   });
+  // Complément minimum garanti : ajouté en dernier, seulement si les conditions du mois sont remplies.
+  const nivInfo = getNiveauMG(agent, mois), niv = NIVEAUX_MG[nivInfo.niveau];
+  let mg = 0, mgInfo = null;
+  if (niv && !GERANTS.includes(agent)) {
+    const avant = r2(lignes.reduce((s, l) => s + l.montant, 0));
+    const ok = !nivInfo.vacances && nb >= niv.ventes && nbM >= niv.mandats;
+    mg = ok ? r2(Math.max(0, niv.montant - avant)) : 0;
+    mgInfo = { niveau: nivInfo.niveau, label: niv.label, montant: niv.montant, ok, vacances: nivInfo.vacances,
+      manqueV: Math.max(0, niv.ventes - nb), manqueM: Math.max(0, niv.mandats - nbM) };
+  }
+  if (mg > 0) lignes.push({ cle:'mg', icone:'🧱', label:'Complément de rémunération', detail:'décidé par la direction', montant: mg });
   const L = k => (lignes.find(l => l.cle === k) || {}).montant || 0;
   const total = r2(lignes.reduce((s, l) => s + l.montant, 0));
 
@@ -2178,7 +2222,7 @@ function calculerPaye(agent, mois) {
     contrats: contrats.map(v => ({ voiture: v.vehicule || '', client: v.client || '', date: v.date_opteven || v.date, montant: (nouveau || mois >= '2026-07') ? tauxOpt : (v.prime_opteven || 0) })),
     // valeurs à plat pour l'affichage existant
     comm, commM, rapid: L('rapid'), avis: L('avis'), avisAtt, excep: L('excep'), opteven: L('opt'), nbOpt, tauxOpt, primeOv: L('ov'), primeOm: L('om'), bonus: L('bonus'), primePal: L('pal'),
-    modifie: lignes.some(l => l.modifie),
+    modifie: lignes.some(l => l.modifie), mg, mgInfo, palier40: palierOk,
     trimData: { prime: L('trim'), marge: trimData.marge || 0, manquant: trimData.manquant || 0, prochainPalier: trimData.prochainPalier || 0, primeAcquise: trimData.prime || 0 },
     best: L('best'), nb, nbM, objV, objM, nbLivr: livrees.length
   };
@@ -2195,7 +2239,7 @@ function _mergeExtras(remote) {
   remote = remote || {};
   const rts = remote.extras_ts || {}, lts = _lsGet('aa_extras_ts', {});
   const out = { extras_ts: Object.assign({}, rts) };
-  [['paye_reel', 'aa_paye_reel'], ['unlock40', 'aa_unlock40'], ['clotures', 'aa_clotures'], ['paye_modif', 'aa_paye_modif']].forEach(([kind, key]) => {
+  [['paye_reel', 'aa_paye_reel'], ['unlock40', 'aa_unlock40'], ['clotures', 'aa_clotures'], ['paye_modif', 'aa_paye_modif'], ['niveaux', 'aa_niveaux']].forEach(([kind, key]) => {
     const R = remote[kind] || {}, L = _lsGet(key, {}), res = JSON.parse(JSON.stringify(R));
     Object.keys(L).forEach(mo => Object.keys(L[mo] || {}).forEach(ag => {
       const k = kind + '|' + mo + '|' + ag, lt = lts[k] || 0, rt = rts[k] || 0;
@@ -2226,7 +2270,8 @@ function _extrasDiffer(remote) {
   return _canon(m.paye_reel) !== _canon((remote || {}).paye_reel || {})
       || _canon(m.unlock40)  !== _canon((remote || {}).unlock40  || {})
       || _canon(m.clotures)  !== _canon((remote || {}).clotures  || {})
-      || _canon(m.paye_modif) !== _canon((remote || {}).paye_modif || {});
+      || _canon(m.paye_modif) !== _canon((remote || {}).paye_modif || {})
+      || _canon(m.niveaux) !== _canon((remote || {}).niveaux || {});
 }
 
 // Paye totale réellement à verser à un vendeur pour un mois (montant saisi dans « Versé agent » sinon calcul).
@@ -2317,7 +2362,7 @@ function afficherRecap() {
         +'</div><div style="border-top:1px solid var(--gc);padding-top:.5rem;display:grid;grid-template-columns:1fr 1fr;gap:.3rem">'
         +'<div><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm)">Marge HT livrée</div><div style="font-family:IBM Plex Mono,monospace;font-size:.82rem;font-weight:600;color:var(--v)">'+fmt(mg)+'</div></div>'
         +(CURRENT_USER==='Julien'?'<div><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm)">Résultat société (tout payé)</div><div style="font-family:IBM Plex Mono,monospace;font-size:.82rem;font-weight:600;color:var(--n)">'+fmt(mg+revenuOptevenAgent(a,mois)-payeVendeur(a,mois))+'</div></div>':'')
-        +'<div style="grid-column:1/-1"><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm)">Paye totale à verser</div><div style="font-family:IBM Plex Mono,monospace;font-size:.9rem;font-weight:700;color:var(--n)">'+fmt(payeVendeur(a,mois))+'</div><div style="font-size:.6rem;color:var(--gm)">'+((P=>(P.verse!==null?'montant versé enregistré · calcul : '+fmt(P.total):'commission '+fmt(P.comm+P.commM)+' + primes '+fmt(P.total-P.comm-P.commM))+(P.modifie?' · primes modifiées ✏️':''))(calculerPaye(a,mois)))+'</div>'+(CURRENT_USER==='Julien'?'<button class="btn" style="font-size:.55rem;margin-top:.3rem" onclick="ouvrirModifPaye(\''+a+'\',\''+mois+'\')">✏️ Modifier la paye (primes et total)</button>':'')+'</div>'
+        +'<div style="grid-column:1/-1"><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm)">Paye totale à verser</div><div style="font-family:IBM Plex Mono,monospace;font-size:.9rem;font-weight:700;color:var(--n)">'+fmt(payeVendeur(a,mois))+'</div><div style="font-size:.6rem;color:var(--gm)">'+((P=>(P.verse!==null?'montant versé enregistré · calcul : '+fmt(P.total):'commission '+fmt(P.comm+P.commM)+' + primes '+fmt(P.total-P.comm-P.commM))+(P.modifie?' · primes modifiées ✏️':''))(calculerPaye(a,mois)))+'</div>'+blocNiveauMG(a,mois)+(CURRENT_USER==='Julien'?'<button class="btn" style="font-size:.55rem;margin-top:.3rem" onclick="ouvrirModifPaye(\''+a+'\',\''+mois+'\')">✏️ Modifier la paye (primes et total)</button>':'')+'</div>'
         +(CURRENT_USER==='Julien'?'<div style="grid-column:1/-1;margin-top:.4rem;padding:.3rem .5rem;border-radius:6px;background:'+(at40Manual?'rgba(34,197,94,.1)':'rgba(200,200,200,.1)')+';border:1px solid '+(at40Manual?'rgba(34,197,94,.3)':'rgba(200,200,200,.4)')+'"><button onclick="setUnlock40(\''+a+'\',' +'\''+mois+'\','+!at40Manual+')" style="font-size:.72rem;padding:.15rem .45rem;border-radius:4px;border:none;background:'+(at40Manual?'rgba(34,197,94,.2)':'#e5e7eb')+';cursor:pointer;color:'+(at40Manual?'#166534':'#374151')+'">'+( at40Manual?'&#10003; 40% d&#233;bloqu&#233; &#8212; Verrouiller':'&#128274; D&#233;bloquer les 40%')+'</button></div><div style="grid-column:1/-1;margin-top:.3rem;padding:.4rem .6rem;border-radius:6px;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.3)"><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#a16207;margin-bottom:.3rem">Prime exceptionnelle</div><div style="display:flex;align-items:center;gap:.5rem"><input type="number" id="prime_'+a+'_'+mois+'" value="'+getPrime(a,mois)+'" style="width:90px;padding:.2rem .4rem;border:1px solid #ca8a04;border-radius:4px;font-family:IBM Plex Mono,monospace;font-size:.78rem" onchange="setPrime(\''+a+'\',\''+mois+'\',this.value)"><span style="font-size:.75rem;color:#555">&#8364;</span></div></div>'+(a==='Jules'?'<div style="grid-column:1/-1;margin-top:.3rem;padding:.4rem .6rem;border-radius:6px;background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.3)"><div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6366f1;margin-bottom:.3rem">Paye mensuelle Jules</div><div style="display:flex;align-items:center;gap:.5rem"><input type="number" id="julesPaye_'+mois+'" value="'+getJulesPaye(mois)+'" style="width:90px;padding:.2rem .4rem;border:1px solid #6366f1;border-radius:4px;font-family:IBM Plex Mono,monospace;font-size:.78rem" onchange="saveJulesPaye(this.value,\''+mois+'\')"><span style="font-size:.75rem;color:#555">&#8364;</span></div></div>':''):'')
         +(at40||manqueV>0||manqueM>0||gainPotA>0
           ? '<div style="grid-column:1/-1;margin-top:.5rem;padding:.5rem .7rem;border-radius:8px;font-size:.8rem;background:'+(at40?'rgba(34,197,94,.12)':'rgba(255,140,0,.12)')+';border:1px solid '+(at40?'rgba(34,197,94,.3)':'rgba(255,140,0,.3)')+'">'
@@ -3301,6 +3346,7 @@ function verifierDoublon() {
 function tauxAttendu(v) {
   const t = { stock: [0.20, 0], stock_10: [0.10, 0], croise: [0.20, 0.20], stock_croise: [0.10, 0.10], direct: [0, 0] }[v.type];
   if (t) return t;
+  if (!v.via_prospectrice && (v.marge_nette_ht || 0) >= 1000 && v.mois_livraison && palier40(v.agent, v.mois_livraison)) return [0.40, 0];
   return [tauxClassique(v.marge_nette_ht, v.agent, v.mois, v.via_prospectrice, v.mois_livraison), 0];
 }
 function controlesMois(mois) {
@@ -3392,8 +3438,8 @@ function _chargerXLSX() {
 async function exporterExcel(mois) {
   try { await _chargerXLSX(); } catch (e) { return toast('❌ Export impossible : ' + e.message, true); }
   const agents = agentsDuMois(mois).filter(a => calculerPaye(a, mois).aVerser || calculerPaye(a, mois).nbLivr);
-  const cles = ['comm', 'commM', 'rapid', 'opt', 'avis', 'ov', 'om', 'bonus', 'trim', 'best', 'excep', 'pal'];
-  const noms = { comm:'Commission', commM:'Mandats croisés', rapid:'Prime rapidité', opt:'OPTEVEN', avis:'Avis Google', ov:'Objectif ventes', om:'Objectif mandats', bonus:'Bonus dépassement', trim:'Prime trimestrielle', best:'Meilleur vendeur', excep:'Prime exceptionnelle', pal:'Prime palier' };
+  const cles = ['comm', 'commM', 'rapid', 'opt', 'avis', 'ov', 'om', 'bonus', 'trim', 'best', 'excep', 'pal', 'mg'];
+  const noms = { comm:'Commission', commM:'Mandats croisés', rapid:'Prime rapidité', opt:'OPTEVEN', avis:'Avis Google', ov:'Objectif ventes', om:'Objectif mandats', bonus:'Bonus dépassement', trim:'Prime trimestrielle', best:'Meilleur vendeur', excep:'Prime exceptionnelle', pal:'Prime palier', mg:'Complément garanti' };
   const paye = agents.map(a => { const P = calculerPaye(a, mois); const r = { 'Vendeur': a }; cles.forEach(k => { const l = P.lignes.find(x => x.cle === k); r[noms[k]] = l ? r2(l.montant) : 0; }); r['Total calculé'] = P.total; r['Ajustement'] = P.ajustement || 0; r['À verser'] = P.aVerser; return r; });
   const tp = { 'Vendeur': 'TOTAL' }; Object.keys(paye[0] || {}).slice(1).forEach(k => { tp[k] = r2(paye.reduce((s, r) => s + (r[k] || 0), 0)); }); if (paye.length) paye.push(tp);
   const V = loadVentes().filter(v => v.mois_livraison === mois);
@@ -3466,8 +3512,8 @@ function ouvrirModifPaye(agent, mois) {
   if (CURRENT_USER !== 'Julien') return toast('Réservé à Julien', true);
   if (estCloture(mois)) return toast('🔒 ' + lblMois(mois) + ' est clôturé : rouvre le mois dans Contrôles pour modifier', true);
   const P = calculerPaye(agent, mois);
-  const fixe = P.lignes.filter(l => l.cle === 'comm' || l.cle === 'commM');
-  const primes = P.lignes.filter(l => !(l.cle === 'comm' || l.cle === 'commM'));
+  const fixe = P.lignes.filter(l => l.cle === 'comm' || l.cle === 'commM' || l.cle === 'mg');
+  const primes = P.lignes.filter(l => !(l.cle === 'comm' || l.cle === 'commM' || l.cle === 'mg'));
   document.getElementById('modif-paye')?.remove();
   const d = document.createElement('div'); d.id = 'modif-paye';
   d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem';
@@ -3529,6 +3575,38 @@ async function _mpReset(agent, mois) {
   document.getElementById('modif-paye')?.remove();
   await effacerPayeReel(agent, mois);
   toast('↺ ' + agent + ' : retour au calcul (' + fmt(payeVendeur(agent, mois)) + ')');
+  try { afficherRecap(); } catch (e) {} try { afficherDashboard(); } catch (e) {}
+}
+
+
+// ─── NIVEAU ET MINIMUM GARANTI (Julien seul) ─────────────────
+function blocNiveauMG(agent, mois) {
+  if (CURRENT_USER !== 'Julien' || GERANTS.includes(agent)) return '';
+  const info = getNiveauMG(agent, mois), P = calculerPaye(agent, mois), g = P.mgInfo;
+  const opt = (v, t) => '<option value="' + v + '"' + ((info.niveau || '') === v ? ' selected' : '') + '>' + t + '</option>';
+  let etat = '<span style="color:var(--gm)">Payé à la commission seule</span>';
+  if (g) etat = g.vacances ? '🏖️ Vacances : pas de garanti ce mois'
+    : g.ok ? (P.mg > 0 ? '✅ Conditions remplies : complément de ' + fmt(P.mg) : '✅ Conditions remplies, ses commissions dépassent déjà ' + fmt(g.montant))
+    : '⏳ Il manque ' + (g.manqueV ? g.manqueV + ' vente(s) ' : '') + (g.manqueV && g.manqueM ? 'et ' : '') + (g.manqueM ? g.manqueM + ' mandat(s)' : '') + ' pour le garanti de ' + fmt(g.montant);
+  return '<div style="grid-column:1/-1;margin-top:.4rem;padding:.4rem .6rem;border-radius:6px;background:rgba(120,90,40,.06);border:1px dashed rgba(120,90,40,.35)">'
+    + '<div style="font-size:.5rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gm);margin-bottom:.25rem">🔒 Minimum garanti (visible par toi seul)</div>'
+    + '<div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap">'
+    + '<select onchange="setNiveauMG(\'' + agent + '\',\'' + mois + '\',this.value,null)" style="font-size:.7rem;padding:.15rem .3rem">'
+    + opt('', 'Aucun niveau') + Object.keys(NIVEAUX_MG).map(k => opt(k, NIVEAUX_MG[k].label + ' — ' + NIVEAUX_MG[k].montant + ' €')).join('') + '</select>'
+    + (info.niveau ? '<label style="font-size:.68rem;display:flex;gap:.2rem;align-items:center"><input type="checkbox"' + (info.vacances ? ' checked' : '') + ' onchange="setNiveauMG(\'' + agent + '\',\'' + mois + '\',undefined,this.checked)"> vacances ce mois</label>' : '')
+    + '</div><div style="font-size:.68rem;margin-top:.25rem">' + etat + '</div></div>';
+}
+async function setNiveauMG(agent, mois, niveau, vacances) {
+  if (CURRENT_USER !== 'Julien') return toast('Réservé à Julien', true);
+  if (estCloture(mois)) return toast('🔒 ' + lblMois(mois) + ' est clôturé', true);
+  const n = _lsGet('aa_niveaux', {}); if (!n[mois]) n[mois] = {};
+  const cur = Object.assign({ niveau: getNiveauMG(agent, mois).niveau || '' }, n[mois][agent] || {});
+  if (niveau !== undefined && niveau !== null) cur.niveau = niveau;
+  if (vacances !== undefined && vacances !== null) cur.vacances = !!vacances;
+  n[mois][agent] = cur;
+  localStorage.setItem('aa_niveaux', JSON.stringify(n)); _touchExtra('niveaux', mois, agent);
+  await ghPush();
+  toast('✅ ' + agent + ' : ' + (NIVEAUX_MG[cur.niveau] ? NIVEAUX_MG[cur.niveau].label : 'aucun niveau') + (cur.vacances ? ' (vacances)' : '') + ' à partir de ' + lblMois(mois));
   try { afficherRecap(); } catch (e) {} try { afficherDashboard(); } catch (e) {}
 }
 
